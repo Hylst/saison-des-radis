@@ -1,0 +1,326 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CropIcon } from "./components/CropIcon";
+import { PotagerAudio } from "./game/audio";
+import {
+  CROPS,
+  CROP_ORDER,
+  WATER_PER_DAY,
+  hasProgress,
+  harvestAt,
+  isCropUnlocked,
+  isReady,
+  nextLockedCrop,
+  plantAt,
+  sleepDay,
+  waterAt,
+  type CropId,
+  type GardenState,
+} from "./game/garden";
+import { defaultSave, loadSave, normalizeSave, persistSave, type SaveData } from "./game/save";
+import "./game.css";
+
+type Screen = "menu" | "playing";
+
+function SunIcon() {
+  return (
+    <svg className="sr-weather-icon" viewBox="0 0 32 32" aria-hidden>
+      <circle cx="16" cy="16" r="7" fill="#f5b83d" />
+      <g stroke="#e09a20" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M25.2 6.8l-2.8 2.8M9.6 22.4l-2.8 2.8" />
+      </g>
+    </svg>
+  );
+}
+
+function RainIcon() {
+  return (
+    <svg className="sr-weather-icon" viewBox="0 0 32 32" aria-hidden>
+      <path d="M9 18 a6 6 0 0 1 1 -11.8 a7 7 0 0 1 13.4 2.2 a5 5 0 0 1 -0.4 9.6 Z" fill="#b9c8d8" />
+      <g stroke="#4f86b8" strokeWidth="2.2" strokeLinecap="round">
+        <path d="M11 22l-2 5M17 22l-2 5M23 22l-2 5" />
+      </g>
+    </svg>
+  );
+}
+
+function plotLabel(plot: GardenState["plots"][number], index: number, cropId?: CropId): string {
+  if (!plot) return `Parcelle ${index + 1}, vide${cropId ? `, planter ${CROPS[cropId].name}` : ""}`;
+  const crop = CROPS[plot.crop];
+  if (isReady(plot)) return `Parcelle ${index + 1}, ${crop.name} prêt à récolter`;
+  return `Parcelle ${index + 1}, ${crop.name}, pousse ${plot.growth} sur ${crop.days}${plot.watered ? ", arrosé" : ", à arroser"}`;
+}
+
+export default function App() {
+  const [save, setSave] = useState<SaveData>(() => loadSave());
+  const saveRef = useRef(save);
+  const [screen, setScreen] = useState<Screen>("menu");
+  const [selectedSeed, setSelectedSeed] = useState<CropId>("radis");
+  const [message, setMessage] = useState("");
+  const audioRef = useRef<PotagerAudio | null>(null);
+
+  if (!audioRef.current) audioRef.current = new PotagerAudio();
+
+  const applySave = useCallback((next: SaveData) => {
+    const clean = normalizeSave(next);
+    saveRef.current = clean;
+    setSave(clean);
+    persistSave(clean);
+  }, []);
+
+  useEffect(() => {
+    audioRef.current?.setEnabled(save.soundEnabled);
+  }, [save.soundEnabled]);
+
+  useEffect(() => {
+    return () => audioRef.current?.dispose();
+  }, []);
+
+  const garden = save.garden;
+
+  const applyGarden = useCallback(
+    (next: GardenState) => {
+      applySave({ ...saveRef.current, garden: next });
+    },
+    [applySave],
+  );
+
+  const toggleSound = () => {
+    const next = normalizeSave({ ...saveRef.current, soundEnabled: !saveRef.current.soundEnabled });
+    audioRef.current?.setEnabled(next.soundEnabled);
+    applySave(next);
+    audioRef.current?.click();
+  };
+
+  const startFresh = () => {
+    applySave({ ...defaultSave(), soundEnabled: saveRef.current.soundEnabled });
+    setSelectedSeed("radis");
+    setMessage("Jour 1 au potager. Choisissez une graine et plantez.");
+    setScreen("playing");
+    audioRef.current?.click();
+  };
+
+  const continueSeason = () => {
+    setMessage(garden.weather === "pluie" ? "Il pleut, le potager est arrosé." : "Bonjour au potager.");
+    setScreen("playing");
+    audioRef.current?.click();
+  };
+
+  const goMenu = () => {
+    audioRef.current?.click();
+    setScreen("menu");
+  };
+
+  const handleSelectSeed = (cropId: CropId) => {
+    if (!isCropUnlocked(cropId, garden.totalHarvested)) return;
+    setSelectedSeed(cropId);
+    const crop = CROPS[cropId];
+    setMessage(`${crop.name} sélectionné : touchez une parcelle vide pour semer (${crop.seedCost} pièces).`);
+    audioRef.current?.click();
+  };
+
+  const handlePlot = (index: number) => {
+    const plot = garden.plots[index];
+    if (!plot) {
+      const result = plantAt(garden, index, selectedSeed);
+      setMessage(result.message);
+      if (result.ok) {
+        applyGarden(result.state);
+        audioRef.current?.plant();
+      } else {
+        audioRef.current?.click();
+      }
+      return;
+    }
+    if (isReady(plot)) {
+      const result = harvestAt(garden, index);
+      setMessage(result.message);
+      if (result.ok) {
+        applyGarden(result.state);
+        if (result.unlocked?.length) audioRef.current?.unlock();
+        else audioRef.current?.harvest();
+      }
+      return;
+    }
+    const result = waterAt(garden, index);
+    setMessage(result.message);
+    if (result.ok) {
+      applyGarden(result.state);
+      audioRef.current?.water();
+    } else {
+      audioRef.current?.click();
+    }
+  };
+
+  const handleSleep = () => {
+    const result = sleepDay(garden);
+    applyGarden(result.state);
+    setMessage(result.message);
+    audioRef.current?.sleep();
+  };
+
+  const hasSaveProgress = hasProgress(garden);
+  const nextLock = nextLockedCrop(garden.totalHarvested);
+  const soundLabel = save.soundEnabled ? "Couper le son" : "Activer le son";
+
+  if (screen === "menu") {
+    return (
+      <main className="sr-app sr-menu">
+        <div className="sr-sun" aria-hidden />
+        <div className="sr-hill" aria-hidden />
+        <header className="sr-menu-head">
+          <p className="sr-kicker">Potager tranquille, jour après jour</p>
+          <h1>La Saison des Radis</h1>
+          <p className="sr-tagline">Le potager qui se la joue tranquille.</p>
+        </header>
+        <p className="sr-intro">
+          Six parcelles, un arrosoir de trois gouttes par jour et des graines qui poussent pendant la
+          nuit. Plantez, arrosez, dormez, récoltez : chaque récolte rapporte des pièces et débloque de
+          nouveaux légumes.
+        </p>
+        <div className="sr-actions">
+          {hasSaveProgress ? (
+            <>
+              <button type="button" className="sr-btn primary" onClick={continueSeason}>
+                Continuer la saison
+              </button>
+              <button type="button" className="sr-btn" onClick={startFresh}>
+                Nouvelle saison
+              </button>
+            </>
+          ) : (
+            <button type="button" className="sr-btn primary" onClick={startFresh}>
+              Commencer la saison
+            </button>
+          )}
+        </div>
+        {hasSaveProgress && (
+          <p className="sr-menu-summary">
+            Jour {garden.day}, {garden.totalHarvested} récolte{garden.totalHarvested > 1 ? "s" : ""}, {garden.coins} pièces
+          </p>
+        )}
+        <section className="sr-menu-meta" aria-label="Options">
+          <button type="button" className="sr-btn small" onClick={toggleSound}>
+            {soundLabel}
+          </button>
+        </section>
+        <footer className="sr-credit">
+          Créé par Geoffroy Streit (Hylst), avec l'aide d'une IA. Graphismes générés par IA.
+        </footer>
+      </main>
+    );
+  }
+
+  return (
+    <main className="sr-app sr-game">
+      <header className="sr-head">
+        <button type="button" className="sr-btn small" onClick={goMenu}>
+          Menu
+        </button>
+        <div className="sr-title">
+          <h1>La Saison des Radis</h1>
+          <p>
+            {garden.weather === "pluie" ? <RainIcon /> : <SunIcon />}
+            Jour {garden.day} · {garden.weather === "pluie" ? "Pluie" : "Soleil"}
+          </p>
+        </div>
+        <button type="button" className="sr-btn small" onClick={toggleSound}>
+          {soundLabel}
+        </button>
+      </header>
+
+      <div className="sr-stats">
+        <span className="sr-stat">
+          Pièces <b data-testid="coins">{garden.coins}</b>
+        </span>
+        <span className="sr-stat">
+          Arrosoir <b data-testid="water-left">{garden.waterLeft}/{WATER_PER_DAY}</b>
+        </span>
+        <span className="sr-stat">
+          Récoltes <b data-testid="harvest-count">{garden.totalHarvested}</b>
+        </span>
+      </div>
+
+      <p className="sr-objective">
+        {nextLock
+          ? `Objectif : ${nextLock.unlockAt} récoltes pour débloquer la ${nextLock.name.toLowerCase()} (${garden.totalHarvested}/${nextLock.unlockAt}).`
+          : "Toutes les graines sont débloquées, le potager est à vous."}
+      </p>
+
+      <section className="sr-plots" aria-label="Parcelles du potager">
+        {garden.plots.map((plot, index) => {
+          const ready = plot ? isReady(plot) : false;
+          const crop = plot ? CROPS[plot.crop] : null;
+          const scale = plot ? (ready ? 1 : 0.52 + 0.42 * (plot.growth / CROPS[plot.crop].days)) : 1;
+          return (
+            <button
+              key={index}
+              type="button"
+              className={`sr-plot ${plot ? "planted" : "empty"} ${ready ? "ready" : ""} ${plot?.watered && !ready ? "watered" : ""}`}
+              data-plot-index={index}
+              data-crop={plot?.crop ?? ""}
+              data-growth={plot ? String(plot.growth) : ""}
+              data-watered={plot?.watered ? "true" : "false"}
+              data-ready={ready ? "true" : "false"}
+              aria-label={plotLabel(plot, index, plot ? undefined : selectedSeed)}
+              onClick={() => handlePlot(index)}
+            >
+              <span className="sr-plot-ground" aria-hidden />
+              {plot && crop ? (
+                <>
+                  <CropIcon crop={plot.crop} scale={scale} ready={ready} />
+                  <span className="sr-plot-label">
+                    {crop.name} {ready ? "prêt !" : `${plot.growth}/${crop.days}`}
+                  </span>
+                  {plot.watered && !ready && <span className="sr-drop" aria-hidden>💧</span>}
+                </>
+              ) : (
+                <span className="sr-plot-empty">
+                  <span aria-hidden>+</span>
+                  Parcelle {index + 1}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </section>
+
+      <section className="sr-seeds" aria-label="Graines disponibles">
+        {CROP_ORDER.map((cropId) => {
+          const crop = CROPS[cropId];
+          const unlocked = isCropUnlocked(cropId, garden.totalHarvested);
+          const selected = selectedSeed === cropId;
+          return (
+            <button
+              key={cropId}
+              type="button"
+              className={`sr-seed ${selected ? "selected" : ""} ${unlocked ? "" : "locked"}`}
+              data-seed={cropId}
+              data-unlocked={unlocked ? "true" : "false"}
+              disabled={!unlocked}
+              aria-label={unlocked ? `${crop.name}, graine ${crop.seedCost} pièces, pousse en ${crop.days} jours` : `${crop.name}, débloqué après ${crop.unlockAt} récoltes`}
+              aria-pressed={selected}
+              onClick={() => handleSelectSeed(cropId)}
+            >
+              <span className="sr-seed-icon">
+                <CropIcon crop={cropId} scale={0.62} />
+              </span>
+              <span className="sr-seed-text">
+                <b>{crop.name}</b>
+                <small>{unlocked ? `${crop.seedCost} pièces · ${crop.days} j` : `${crop.unlockAt} récoltes`}</small>
+              </span>
+            </button>
+          );
+        })}
+      </section>
+
+      <div className="sr-bottom">
+        <button type="button" className="sr-btn primary sr-sleep" onClick={handleSleep}>
+          Dormir
+        </button>
+        <p className="sr-message" role="status" aria-live="polite">
+          {message || "Choisissez une graine puis touchez une parcelle vide."}
+        </p>
+      </div>
+    </main>
+  );
+}

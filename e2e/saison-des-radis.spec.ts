@@ -1,0 +1,100 @@
+import { expect, test } from "@playwright/test";
+
+async function trackErrors(page: import("@playwright/test").Page) {
+  const errors: string[] = [];
+  const external: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("request", (request) => {
+    const url = request.url();
+    if (/^https?:/i.test(url) && !url.startsWith("http://127.0.0.1:4176/")) external.push(url);
+  });
+  return { errors, external };
+}
+
+test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) => {
+  const tracker = await trackErrors(page);
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "La Saison des Radis" })).toBeVisible();
+  await expect(page.getByText("Geoffroy Streit (Hylst)")).toBeVisible();
+  await expect(page.getByText("Graphismes générés par IA")).toBeVisible();
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  const plot = page.locator('button[data-plot-index="0"]');
+  await plot.click();
+  await expect(plot).toHaveAttribute("data-crop", "radis");
+  await expect(plot).toHaveAttribute("data-watered", "false");
+  await plot.click();
+  await expect(plot).toHaveAttribute("data-watered", "true");
+  await expect(page.getByTestId("water-left")).toHaveText("2/3");
+  await page.getByRole("button", { name: "Dormir" }).click();
+  await expect(page.locator(".sr-title p")).toContainText("Jour 2");
+  await expect(plot).toHaveAttribute("data-growth", "1");
+  await plot.click();
+  await page.getByRole("button", { name: "Dormir" }).click();
+  await expect(plot).toHaveAttribute("data-ready", "true");
+  await plot.click();
+  await expect(plot).toHaveAttribute("data-crop", "");
+  await expect(page.getByTestId("coins")).toHaveText("13");
+  await expect(page.getByTestId("harvest-count")).toHaveText("1");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("button", { name: "Continuer la saison" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Continuer la saison" })).toBeVisible();
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.getByTestId("coins")).toHaveText("13");
+  expect(tracker.errors).toEqual([]);
+  expect(tracker.external).toEqual([]);
+});
+
+test("graines verrouillees, son et nouvelle saison", async ({ page }) => {
+  const tracker = await trackErrors(page);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  await expect(page.locator('button[data-seed="radis"]')).toBeEnabled();
+  await expect(page.locator('button[data-seed="carotte"]')).toBeDisabled();
+  await page.getByRole("button", { name: "Couper le son" }).click();
+  await expect(page.getByRole("button", { name: "Activer le son" })).toBeVisible();
+  await page.locator('button[data-seed="laitue"]').click();
+  await expect(page.locator('button[data-seed="laitue"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator('button[data-plot-index="1"]').click();
+  await expect(page.locator('button[data-plot-index="1"]')).toHaveAttribute("data-crop", "laitue");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Nouvelle saison" }).click();
+  await expect(page.getByTestId("coins")).toHaveText("10");
+  await expect(page.locator('button[data-plot-index="1"]')).toHaveAttribute("data-crop", "");
+  expect(tracker.errors).toEqual([]);
+  expect(tracker.external).toEqual([]);
+});
+
+test("mobile 320 x 568 : pas de debordement horizontal", async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: test.info().project.use.baseURL,
+    viewport: { width: 320, height: 568 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  const tracker = await trackErrors(page);
+  await page.goto("./");
+  const menu = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
+  expect(menu.scroll).toBeLessThanOrEqual(menu.inner + 1);
+  await page.getByRole("button", { name: "Commencer la saison" }).tap();
+  const game = await page.evaluate(() => {
+    const plot = document.querySelector<HTMLButtonElement>('button[data-plot-index="0"]')!;
+    const box = plot.getBoundingClientRect();
+    return { scroll: document.documentElement.scrollWidth, inner: window.innerWidth, plotWidth: box.width, plotHeight: box.height };
+  });
+  expect(game.scroll).toBeLessThanOrEqual(game.inner + 1);
+  expect(game.plotWidth).toBeGreaterThanOrEqual(44);
+  expect(game.plotHeight).toBeGreaterThanOrEqual(44);
+  await page.locator('button[data-plot-index="0"]').tap();
+  await expect(page.locator('button[data-plot-index="0"]')).toHaveAttribute("data-crop", "radis");
+  await page.getByRole("button", { name: "Dormir" }).tap();
+  await expect(page.locator(".sr-title p")).toContainText("Jour 2");
+  expect(tracker.errors).toEqual([]);
+  expect(tracker.external).toEqual([]);
+  await context.close();
+});

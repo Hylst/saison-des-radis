@@ -1,0 +1,147 @@
+import { describe, expect, it } from "vitest";
+import {
+  CROPS,
+  CROP_ORDER,
+  DEFAULT_SEED,
+  PLOT_COUNT,
+  START_COINS,
+  WATER_PER_DAY,
+  createGarden,
+  hasProgress,
+  harvestAt,
+  isCropUnlocked,
+  isReady,
+  nextLockedCrop,
+  plantAt,
+  sleepDay,
+  waterAt,
+  weatherForDay,
+} from "./garden";
+
+describe("potager de La Saison des Radis", () => {
+  it("demarre avec six parcelles vides, dix pieces et un arrosoir plein", () => {
+    const garden = createGarden();
+    expect(garden.day).toBe(1);
+    expect(garden.coins).toBe(START_COINS);
+    expect(garden.waterLeft).toBe(WATER_PER_DAY);
+    expect(garden.weather).toBe("soleil");
+    expect(garden.plots).toHaveLength(PLOT_COUNT);
+    expect(garden.plots.every((plot) => plot === null)).toBe(true);
+    expect(hasProgress(garden)).toBe(false);
+    expect(isCropUnlocked("radis", 0)).toBe(true);
+    expect(isCropUnlocked("carotte", 0)).toBe(false);
+    expect(nextLockedCrop(0)?.id).toBe("carotte");
+  });
+
+  it("plante, arrose, dort et recolte un radis en deux jours", () => {
+    let garden = createGarden();
+    const planted = plantAt(garden, 0, "radis");
+    expect(planted.ok).toBe(true);
+    garden = planted.state;
+    expect(garden.coins).toBe(START_COINS - CROPS.radis.seedCost);
+    expect(garden.plots[0]).toEqual({ crop: "radis", growth: 0, watered: false });
+    expect(hasProgress(garden)).toBe(true);
+
+    const noWater = sleepDay(garden);
+    expect(noWater.state.plots[0]?.growth).toBe(0);
+
+    const watered = waterAt(garden, 0);
+    expect(watered.ok).toBe(true);
+    garden = watered.state;
+    expect(garden.waterLeft).toBe(WATER_PER_DAY - 1);
+    expect(garden.plots[0]?.watered).toBe(true);
+    expect(waterAt(garden, 0).ok).toBe(false);
+
+    garden = sleepDay(garden).state;
+    expect(garden.day).toBe(2);
+    expect(garden.weather).toBe("soleil");
+    expect(garden.waterLeft).toBe(WATER_PER_DAY);
+    expect(garden.plots[0]?.growth).toBe(1);
+    expect(garden.plots[0]?.watered).toBe(false);
+
+    garden = waterAt(garden, 0).state;
+    garden = sleepDay(garden).state;
+    const plot = garden.plots[0]!;
+    expect(isReady(plot)).toBe(true);
+    expect(waterAt(garden, 0).ok).toBe(false);
+
+    const harvested = harvestAt(garden, 0);
+    expect(harvested.ok).toBe(true);
+    expect(harvested.state.coins).toBe(START_COINS - CROPS.radis.seedCost + CROPS.radis.sellPrice);
+    expect(harvested.state.totalHarvested).toBe(1);
+    expect(harvested.state.harvests.radis).toBe(1);
+    expect(harvested.state.plots[0]).toBeNull();
+  });
+
+  it("refuse une graine trop chere, une parcelle occupee ou une recolte prematuree", () => {
+    const garden = createGarden();
+    const poor = { ...garden, coins: 0 };
+    expect(plantAt(poor, 0, "radis").ok).toBe(false);
+    const planted = plantAt(garden, 0, "radis").state;
+    expect(plantAt(planted, 0, "laitue").ok).toBe(false);
+    expect(harvestAt(planted, 0).ok).toBe(false);
+    expect(plantAt(garden, 0, "courge").ok).toBe(false);
+    expect(waterAt(garden, 3).ok).toBe(false);
+    expect(harvestAt(garden, 3).ok).toBe(false);
+    expect(plantAt(garden, 99, "radis").ok).toBe(false);
+  });
+
+  it("vide l arrosoir au troisieme arrosage puis le remplit en dormant", () => {
+    let garden = createGarden();
+    garden = { ...garden, plots: garden.plots.map(() => ({ crop: "radis", growth: 0, watered: false })) };
+    garden = waterAt(garden, 0).state;
+    garden = waterAt(garden, 1).state;
+    garden = waterAt(garden, 2).state;
+    expect(garden.waterLeft).toBe(0);
+    expect(waterAt(garden, 3).state.waterLeft).toBe(0);
+    expect(waterAt(garden, 3).ok).toBe(false);
+    garden = sleepDay(garden).state;
+    expect(garden.waterLeft).toBe(WATER_PER_DAY);
+  });
+
+  it("fait pousser seulement les parcelles arrosees et la pluie arrose le nouveau jour", () => {
+    let rainDay = 3;
+    while (weatherForDay(rainDay, DEFAULT_SEED) !== "pluie" && rainDay < 40) rainDay += 1;
+    expect(rainDay).toBeLessThan(40);
+    const garden = createGarden();
+    const prepared = {
+      ...garden,
+      day: rainDay - 1,
+      plots: [
+        { crop: "radis" as const, growth: 0, watered: true },
+        { crop: "laitue" as const, growth: 0, watered: false },
+        null,
+        null,
+        null,
+        null,
+      ],
+    };
+    const slept = sleepDay(prepared).state;
+    expect(slept.day).toBe(rainDay);
+    expect(slept.weather).toBe("pluie");
+    expect(slept.plots[0]?.growth).toBe(1);
+    expect(slept.plots[1]?.growth).toBe(0);
+    expect(slept.plots[0]?.watered).toBe(true);
+    expect(slept.plots[1]?.watered).toBe(true);
+    expect(slept.plots[2]).toBeNull();
+  });
+
+  it("debloque la carotte apres deux recoltes", () => {
+    let garden = createGarden();
+    for (let harvestCount = 0; harvestCount < 2; harvestCount += 1) {
+      garden = plantAt(garden, 0, "radis").state;
+      garden = waterAt(garden, 0).state;
+      garden = sleepDay(garden).state;
+      garden = waterAt(garden, 0).state;
+      garden = sleepDay(garden).state;
+      const result = harvestAt(garden, 0);
+      expect(result.ok).toBe(true);
+      garden = result.state;
+    }
+    expect(garden.totalHarvested).toBe(2);
+    expect(isCropUnlocked("carotte", garden.totalHarvested)).toBe(true);
+    expect(isCropUnlocked("tomate", garden.totalHarvested)).toBe(false);
+    expect(CROP_ORDER).toHaveLength(5);
+    expect(plantAt(garden, 0, "carotte").ok).toBe(true);
+  });
+});

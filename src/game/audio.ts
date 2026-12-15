@@ -1,0 +1,84 @@
+/** Sons doux du potager, synthetises en Web Audio. */
+export class PotagerAudio {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  enabled = true;
+
+  setEnabled(enabled: boolean) {
+    this.enabled = enabled;
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(enabled ? 0.4 : 0, this.ctx.currentTime, 0.03);
+  }
+
+  private ensure(): AudioContext | null {
+    if (!this.enabled) return null;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.4;
+        this.master.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "suspended") void this.ctx.resume();
+      return this.ctx;
+    } catch {
+      return null;
+    }
+  }
+
+  private tone(freq: number, duration: number, type: OscillatorType = "sine", gain = 0.09, delay = 0) {
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return;
+    const start = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(gain, start + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(start);
+    osc.stop(start + duration + 0.02);
+  }
+
+  click() {
+    this.tone(330, 0.06, "triangle", 0.05);
+  }
+
+  plant() {
+    this.tone(220, 0.1, "sine", 0.08);
+    this.tone(330, 0.1, "triangle", 0.05, 0.06);
+  }
+
+  water() {
+    this.tone(700, 0.08, "sine", 0.05);
+    this.tone(520, 0.12, "sine", 0.04, 0.07);
+  }
+
+  harvest() {
+    this.tone(523, 0.12, "triangle", 0.09);
+    this.tone(659, 0.16, "triangle", 0.08, 0.08);
+  }
+
+  sleep() {
+    this.tone(392, 0.18, "sine", 0.07);
+    this.tone(294, 0.22, "sine", 0.06, 0.16);
+  }
+
+  unlock() {
+    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, "triangle", 0.08, i * 0.1));
+  }
+
+  dispose() {
+    try {
+      void this.ctx?.close();
+    } catch {
+      /* deja ferme */
+    }
+    this.ctx = null;
+    this.master = null;
+  }
+}

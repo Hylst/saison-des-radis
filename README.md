@@ -1,0 +1,47 @@
+# La Saison des Radis
+
+**Le potager qui se la joue tranquille.**
+
+Joue sur : [games.hylst.fr/saison-des-radis/](https://games.hylst.fr/saison-des-radis/)
+
+## Comment jouer
+
+Six parcelles, un arrosoir de trois gouttes par jour et cinq légumes à
+cultiver. Choisissez une graine, touchez une parcelle vide pour semer, puis
+touchez-la à nouveau pour arroser. Le bouton Dormir passe au jour suivant :
+les légumes arrosés poussent d'un cran, l'arrosoir se remplit et la pluie
+arrose tout le potager. Quand un légume est prêt, touchez sa parcelle pour
+le récolter et encaisser ses pièces.
+
+- **Radis** : 2 jours, 1 pièce, rapporte 4 pièces.
+- **Laitue** : 3 jours, 2 pièces, rapporte 7 pièces.
+- **Carotte** : 4 jours, 3 pièces, rapporte 11 pièces, débloquée après 2 récoltes.
+- **Tomate** : 5 jours, 4 pièces, rapporte 16 pièces, débloquée après 4 récoltes.
+- **Courge** : 6 jours, 6 pièces, rapporte 24 pièces, débloquée après 6 récoltes.
+
+## Sauvegarde
+
+La saison (jour, météo, parcelles, arrosoir, pièces, récoltes et graines
+débloquées) et le réglage du son sont conservés localement dans une
+sauvegarde versionnée tolérante aux données abîmées. Une saison neuve
+repart de zéro sans toucher au réglage du son.
+
+## Commandes
+
+```bash
+npm ci
+npm run dev
+npm run build
+npm run typecheck
+npm test
+npm run test:e2e
+```
+
+## Crédits
+
+Créé par Geoffroy Streit (Hylst), avec l'aide d'une IA. Graphismes générés
+par IA. Sons synthétisés en Web Audio.
+
+## Licence
+
+AGPL-3.0-or-later. Voir `LICENSE`.
