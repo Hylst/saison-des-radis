@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 - 2026-12-17
+
+- Carnet de recettes : cinq recettes à préparer avec les récoltes cumulées, chacune récompensée en pièces.
+- La soupe de carottes ouvre une septième parcelle, puis la tarte à la courge la huitième.
+- Le carnet affiche la progression des ingrédients, les recettes prêtes et les recettes déjà faites.
+- Sauvegarde version 2, avec migration silencieuse des saisons version 1.
+
 ## 1.1.0 - 2026-12-17
 
 - Nouvelle saison demande maintenant confirmation, avec focus initial, fermeture par Echap et retour du focus sur le bouton.

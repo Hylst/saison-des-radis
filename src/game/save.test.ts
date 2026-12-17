@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BASE_PLOTS, MAX_PLOTS } from "./garden";
 import { SAVE_KEY, defaultSave, loadSave, normalizeSave, persistSave } from "./save";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -20,8 +21,51 @@ describe("sauvegarde de La Saison des Radis", () => {
   it("ignore une sauvegarde corrompue ou d une autre version", () => {
     expect(loadSave(memoryStorage({ [SAVE_KEY]: "{broken" }))).toEqual(defaultSave());
     expect(normalizeSave(null)).toEqual(defaultSave());
-    expect(normalizeSave({ version: 2, garden: {} })).toEqual(defaultSave());
-    expect(normalizeSave({ version: 1, soundEnabled: "oui", garden: "oups" }).soundEnabled).toBe(true);
+    expect(normalizeSave({ version: 3, garden: {} })).toEqual(defaultSave());
+    expect(normalizeSave({ version: 2, soundEnabled: "oui", garden: "oups" }).soundEnabled).toBe(true);
+  });
+
+  it("migre une sauvegarde v1 vers la v2 sans perdre la saison", () => {
+    const migrated = normalizeSave({
+      version: 1,
+      soundEnabled: false,
+      garden: {
+        day: 3,
+        coins: 12,
+        waterLeft: 1,
+        weather: "soleil",
+        seed: 42,
+        plots: [
+          { crop: "radis", growth: 1, watered: true },
+          null,
+          null,
+          null,
+          null,
+          null,
+        ],
+        harvests: { radis: 1 },
+        totalHarvested: 1,
+      },
+    });
+    expect(migrated.version).toBe(2);
+    expect(migrated.soundEnabled).toBe(false);
+    expect(migrated.garden.day).toBe(3);
+    expect(migrated.garden.coins).toBe(12);
+    expect(migrated.garden.plots[0]).toEqual({ crop: "radis", growth: 1, watered: true });
+    expect(migrated.garden.plots).toHaveLength(MAX_PLOTS);
+    expect(migrated.garden.unlockedPlots).toBe(BASE_PLOTS);
+    expect(migrated.garden.recipes).toEqual([]);
+  });
+
+  it("borne les parcelles ouvertes et filtre les recettes inconnues", () => {
+    const save = normalizeSave({
+      version: 2,
+      soundEnabled: true,
+      garden: { unlockedPlots: 99, recipes: ["salade", "inconnue", "salade", 42] },
+    });
+    expect(save.garden.unlockedPlots).toBe(MAX_PLOTS);
+    expect(save.garden.recipes).toEqual(["salade"]);
+    expect(normalizeSave({ version: 2, garden: { unlockedPlots: -3 } }).garden.unlockedPlots).toBe(BASE_PLOTS);
   });
 
   it("borne les valeurs absurdes sans casser la saison", () => {
@@ -49,7 +93,7 @@ describe("sauvegarde de La Saison des Radis", () => {
     expect(save.garden.waterLeft).toBe(3);
     expect(save.garden.weather).toBe("soleil");
     expect(save.garden.seed).toBe(20261215);
-    expect(save.garden.plots).toHaveLength(6);
+    expect(save.garden.plots).toHaveLength(MAX_PLOTS);
     expect(save.garden.plots[0]).toEqual({ crop: "radis", growth: 2, watered: true });
     expect(save.garden.plots[1]).toBeNull();
     expect(save.garden.harvests.radis).toBe(3);

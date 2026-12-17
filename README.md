@@ -22,12 +22,20 @@ le récolter et encaisser ses pièces.
 - **Tomate** : 5 jours, 4 pièces, rapporte 16 pièces, débloquée après 4 récoltes.
 - **Courge** : 6 jours, 6 pièces, rapporte 24 pièces, débloquée après 6 récoltes.
 
+## Carnet de recettes
+
+Le bouton Carnet liste cinq recettes à préparer avec les récoltes cumulées.
+Chaque recette donne des pièces, et deux d'entre elles ouvrent une parcelle
+en plus (septième puis huitième). La progression des ingrédients s'affiche
+recette par recette.
+
 ## Sauvegarde
 
-La saison (jour, météo, parcelles, arrosoir, pièces, récoltes et graines
-débloquées) et le réglage du son sont conservés localement dans une
-sauvegarde versionnée tolérante aux données abîmées. Une saison neuve
-repart de zéro sans toucher au réglage du son.
+La saison (jour, météo, parcelles ouvertes, arrosoir, pièces, récoltes,
+recettes préparées et graines débloquées) et le réglage du son sont
+conservés localement dans une sauvegarde versionnée tolérante aux données
+abîmées. Les saisons enregistrées par la version 1 sont reprises telles
+quelles. Une saison neuve repart de zéro sans toucher au réglage du son.
 
 ## Commandes
 

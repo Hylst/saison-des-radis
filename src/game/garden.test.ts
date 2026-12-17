@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  BASE_PLOTS,
   CROPS,
   CROP_ORDER,
   DEFAULT_SEED,
-  PLOT_COUNT,
+  MAX_PLOTS,
+  RECIPES,
   START_COINS,
   WATER_PER_DAY,
+  cookRecipe,
   createGarden,
   hasProgress,
   harvestAt,
@@ -13,24 +16,28 @@ import {
   isReady,
   nextLockedCrop,
   plantAt,
+  recipeProgress,
   sleepDay,
   waterAt,
   weatherForDay,
 } from "./garden";
 
 describe("potager de La Saison des Radis", () => {
-  it("demarre avec six parcelles vides, dix pieces et un arrosoir plein", () => {
+  it("demarre avec six parcelles ouvertes sur huit, dix pieces et un arrosoir plein", () => {
     const garden = createGarden();
     expect(garden.day).toBe(1);
     expect(garden.coins).toBe(START_COINS);
     expect(garden.waterLeft).toBe(WATER_PER_DAY);
     expect(garden.weather).toBe("soleil");
-    expect(garden.plots).toHaveLength(PLOT_COUNT);
+    expect(garden.plots).toHaveLength(MAX_PLOTS);
+    expect(garden.unlockedPlots).toBe(BASE_PLOTS);
+    expect(garden.recipes).toEqual([]);
     expect(garden.plots.every((plot) => plot === null)).toBe(true);
     expect(hasProgress(garden)).toBe(false);
     expect(isCropUnlocked("radis", 0)).toBe(true);
     expect(isCropUnlocked("carotte", 0)).toBe(false);
     expect(nextLockedCrop(0)?.id).toBe("carotte");
+    expect(plantAt(garden, BASE_PLOTS, "radis").ok).toBe(false);
   });
 
   it("plante, arrose, dort et recolte un radis en deux jours", () => {
@@ -148,6 +155,48 @@ describe("potager de La Saison des Radis", () => {
     expect(rainNight.message).toBe(`Jour ${rainDay} : 1 légume a poussé, la pluie arrose le potager, l'arrosoir est rempli.`);
 
     expect(sleepDay(garden).message).toBe("Jour 2 : grand soleil, l'arrosoir est rempli.");
+  });
+
+  it("prepare une recette quand les ingredients sont la, une seule fois", () => {
+    let garden = createGarden();
+    garden = { ...garden, harvests: { ...garden.harvests, radis: 2, laitue: 1 } };
+    const salade = RECIPES.find((recipe) => recipe.id === "salade")!;
+    const progress = recipeProgress(garden, salade);
+    expect(progress.ready).toBe(true);
+    expect(progress.done).toBe(false);
+    expect(progress.parts).toEqual([
+      { crop: "radis", have: 2, need: 2 },
+      { crop: "laitue", have: 1, need: 1 },
+    ]);
+    const cooked = cookRecipe(garden, "salade");
+    expect(cooked.ok).toBe(true);
+    expect(cooked.message).toContain(salade.name);
+    expect(cooked.state.coins).toBe(START_COINS + salade.coins);
+    expect(cooked.state.recipes).toEqual(["salade"]);
+    expect(recipeProgress(cooked.state, salade).done).toBe(true);
+    const again = cookRecipe(cooked.state, "salade");
+    expect(again.ok).toBe(false);
+    expect(again.state).toBe(cooked.state);
+  });
+
+  it("refuse une recette incomplete ou inconnue", () => {
+    const garden = createGarden();
+    const salade = RECIPES.find((recipe) => recipe.id === "salade")!;
+    expect(recipeProgress(garden, salade).ready).toBe(false);
+    const result = cookRecipe(garden, "salade");
+    expect(result.ok).toBe(false);
+    expect(result.state).toBe(garden);
+    expect(cookRecipe(garden, "inconnue" as never).ok).toBe(false);
+  });
+
+  it("la soupe de carottes ouvre la septieme parcelle", () => {
+    let garden = createGarden();
+    garden = { ...garden, harvests: { ...garden.harvests, carotte: 2, laitue: 1 } };
+    const cooked = cookRecipe(garden, "soupe");
+    expect(cooked.ok).toBe(true);
+    expect(cooked.state.unlockedPlots).toBe(BASE_PLOTS + 1);
+    expect(plantAt(cooked.state, BASE_PLOTS, "radis").ok).toBe(true);
+    expect(plantAt(cooked.state, MAX_PLOTS - 1, "radis").ok).toBe(false);
   });
 
   it("debloque la carotte apres deux recoltes", () => {

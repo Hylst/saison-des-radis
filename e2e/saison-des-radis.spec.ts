@@ -109,6 +109,63 @@ test("mouvement reduit : aucune transition", async ({ browser }) => {
   await context.close();
 });
 
+test("carnet : preparer la salade apres les recoltes", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  const plot = page.locator('button[data-plot-index="0"]');
+  const grow = async (seed: string, days: number) => {
+    await page.locator(`button[data-seed="${seed}"]`).click();
+    await plot.click();
+    for (let day = 0; day < days; day += 1) {
+      await plot.click();
+      await page.getByRole("button", { name: "Dormir" }).click();
+    }
+    await plot.click();
+  };
+  await grow("radis", 2);
+  await grow("radis", 2);
+  await grow("laitue", 3);
+  await expect(page.getByTestId("coins")).toHaveText("21");
+  const carnetBtn = page.getByRole("button", { name: "Carnet" });
+  await carnetBtn.click();
+  const salade = page.locator('[data-recipe="salade"]');
+  await expect(salade).toHaveAttribute("data-ready", "true");
+  await salade.getByRole("button").click();
+  await expect(salade).toHaveAttribute("data-done", "true");
+  await expect(page.getByTestId("coins")).toHaveText("27");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Carnet de recettes" })).toBeHidden();
+  await expect(carnetBtn).toBeFocused();
+});
+
+test("carnet : une recette ouvre la septieme parcelle", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("saison-des-radis-v1", JSON.stringify({
+      version: 2,
+      soundEnabled: false,
+      garden: {
+        day: 6,
+        coins: 30,
+        waterLeft: 3,
+        weather: "soleil",
+        seed: 20261215,
+        plots: Array.from({ length: 8 }, () => null),
+        unlockedPlots: 6,
+        harvests: { radis: 0, laitue: 1, carotte: 2, tomate: 0, courge: 0 },
+        totalHarvested: 3,
+        recipes: [],
+      },
+    }));
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator('button[data-plot-index="6"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Carnet" }).click();
+  await page.locator('[data-recipe="soupe"] button').click();
+  await page.getByRole("button", { name: "Fermer" }).click();
+  await expect(page.locator('button[data-plot-index="6"]')).toBeVisible();
+});
+
 test("mobile 320 x 568 : pas de debordement horizontal", async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: test.info().project.use.baseURL,

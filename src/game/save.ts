@@ -1,24 +1,28 @@
 import {
+  BASE_PLOTS,
   CROPS,
   CROP_ORDER,
   DEFAULT_SEED,
-  PLOT_COUNT,
+  MAX_PLOTS,
   START_COINS,
   WATER_PER_DAY,
   createGarden,
   isCropId,
+  isRecipeId,
   weatherForDay,
   type CropId,
   type GardenState,
   type Harvests,
   type Plot,
+  type RecipeId,
   type Weather,
 } from "./garden";
 
+// La cle garde son nom historique pour retrouver les sauvegardes de la v1.
 export const SAVE_KEY = "saison-des-radis-v1";
 
 export interface SaveData {
-  version: 1;
+  version: 2;
   soundEnabled: boolean;
   garden: GardenState;
 }
@@ -26,7 +30,7 @@ export interface SaveData {
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 export function defaultSave(): SaveData {
-  return { version: 1, soundEnabled: true, garden: createGarden() };
+  return { version: 2, soundEnabled: true, garden: createGarden() };
 }
 
 function positiveInt(value: unknown, fallback: number, max = 1_000_000): number {
@@ -53,19 +57,25 @@ function normalizeGarden(raw: unknown): GardenState {
   const base = createGarden();
   if (!raw || typeof raw !== "object") return base;
   const data = raw as Record<string, unknown>;
-  const plotsRaw = Array.isArray(data.plots) ? data.plots.slice(0, PLOT_COUNT) : [];
-  const plots: (Plot | null)[] = Array.from({ length: PLOT_COUNT }, (_, index) => normalizePlot(plotsRaw[index]));
+  const plotsRaw = Array.isArray(data.plots) ? data.plots.slice(0, MAX_PLOTS) : [];
+  const plots: (Plot | null)[] = Array.from({ length: MAX_PLOTS }, (_, index) => normalizePlot(plotsRaw[index]));
   const seed = positiveInt(data.seed, DEFAULT_SEED, 2_000_000_000) || DEFAULT_SEED;
   const day = Math.max(1, positiveInt(data.day, 1));
   const weather: Weather = data.weather === "pluie" ? "pluie" : data.weather === "soleil" ? "soleil" : weatherForDay(day, seed);
+  const unlockedPlots = Math.min(MAX_PLOTS, Math.max(BASE_PLOTS, positiveInt(data.unlockedPlots, BASE_PLOTS)));
+  const recipes: RecipeId[] = Array.isArray(data.recipes)
+    ? [...new Set(data.recipes.filter(isRecipeId))]
+    : [];
   return {
     day,
     coins: positiveInt(data.coins, START_COINS),
     waterLeft: Math.min(WATER_PER_DAY, positiveInt(data.waterLeft, WATER_PER_DAY)),
     weather,
     plots,
+    unlockedPlots,
     harvests: normalizeHarvests(data.harvests),
     totalHarvested: positiveInt(data.totalHarvested, 0),
+    recipes,
     seed,
   };
 }
@@ -73,9 +83,10 @@ function normalizeGarden(raw: unknown): GardenState {
 export function normalizeSave(raw: unknown): SaveData {
   if (!raw || typeof raw !== "object") return defaultSave();
   const data = raw as Record<string, unknown>;
-  if (data.version !== 1) return defaultSave();
+  // La v1 est migree a la lecture : memes champs, plus les parcelles ouvertes et les recettes.
+  if (data.version !== 1 && data.version !== 2) return defaultSave();
   return {
-    version: 1,
+    version: 2,
     soundEnabled: typeof data.soundEnabled === "boolean" ? data.soundEnabled : true,
     garden: normalizeGarden(data.garden),
   };

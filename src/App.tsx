@@ -1,21 +1,26 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CropIcon } from "./components/CropIcon";
+import { Modal } from "./components/Modal";
 import { PotagerAudio } from "./game/audio";
 import {
   CROPS,
   CROP_ORDER,
+  RECIPES,
   WATER_PER_DAY,
+  cookRecipe,
   hasProgress,
   harvestAt,
   isCropUnlocked,
   isReady,
   nextLockedCrop,
   plantAt,
+  recipeProgress,
   sleepDay,
   waterAt,
   weatherForDay,
   type CropId,
   type GardenState,
+  type RecipeId,
 } from "./game/garden";
 import { defaultSave, loadSave, normalizeSave, persistSave, type SaveData } from "./game/save";
 import "./game.css";
@@ -58,9 +63,10 @@ export default function App() {
   const [selectedSeed, setSelectedSeed] = useState<CropId>("radis");
   const [message, setMessage] = useState("");
   const [askingNewSeason, setAskingNewSeason] = useState(false);
+  const [showNotebook, setShowNotebook] = useState(false);
   const newSeasonBtnRef = useRef<HTMLButtonElement | null>(null);
   const keepBtnRef = useRef<HTMLButtonElement | null>(null);
-  const restartBtnRef = useRef<HTMLButtonElement | null>(null);
+  const notebookBtnRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<PotagerAudio | null>(null);
 
   if (!audioRef.current) audioRef.current = new PotagerAudio();
@@ -117,35 +123,24 @@ export default function App() {
 
   const closeNewSeason = useCallback(() => {
     setAskingNewSeason(false);
-    requestAnimationFrame(() => newSeasonBtnRef.current?.focus());
   }, []);
-
-  useEffect(() => {
-    if (askingNewSeason) keepBtnRef.current?.focus();
-  }, [askingNewSeason]);
-
-  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      closeNewSeason();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    const first = keepBtnRef.current;
-    const last = restartBtnRef.current;
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
 
   const restartSeason = () => {
     setAskingNewSeason(false);
     startFresh();
+  };
+
+  const handleCook = (id: RecipeId) => {
+    const result = cookRecipe(garden, id);
+    setMessage(result.message);
+    if (result.ok) {
+      const gainedPlot = result.state.unlockedPlots > garden.unlockedPlots;
+      applyGarden(result.state);
+      if (gainedPlot) audioRef.current?.unlock();
+      else audioRef.current?.harvest();
+    } else {
+      audioRef.current?.click();
+    }
   };
 
   const handleSelectSeed = (cropId: CropId) => {
@@ -198,6 +193,10 @@ export default function App() {
 
   const hasSaveProgress = hasProgress(garden);
   const nextLock = nextLockedCrop(garden.totalHarvested);
+  const readyRecipes = RECIPES.filter((recipe) => {
+    const progress = recipeProgress(garden, recipe);
+    return progress.ready && !progress.done;
+  }).length;
   const soundLabel = save.soundEnabled ? "Couper le son" : "Activer le son";
 
   if (screen === "menu") {
@@ -237,30 +236,23 @@ export default function App() {
           )}
         </div>
         {askingNewSeason && (
-          <div className="sr-dialog-backdrop">
-            <div
-              className="sr-dialog"
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="sr-confirm-title"
-              aria-describedby="sr-confirm-desc"
-              onKeyDown={handleDialogKeyDown}
-            >
-              <h2 id="sr-confirm-title">Nouvelle saison ?</h2>
-              <p id="sr-confirm-desc">
-                La saison en cours sera effacée : jour {garden.day}, {garden.totalHarvested} récolte
-                {garden.totalHarvested > 1 ? "s" : ""}, {garden.coins} pièces.
-              </p>
-              <div className="sr-dialog-actions">
-                <button type="button" className="sr-btn primary" ref={keepBtnRef} onClick={closeNewSeason}>
-                  Garder ma saison
-                </button>
-                <button type="button" className="sr-btn" ref={restartBtnRef} onClick={restartSeason}>
-                  Repartir de zéro
-                </button>
-              </div>
+          <Modal
+            title="Nouvelle saison ?"
+            description={`La saison en cours sera effacée : jour ${garden.day}, ${garden.totalHarvested} récolte${garden.totalHarvested > 1 ? "s" : ""}, ${garden.coins} pièces.`}
+            tone="alertdialog"
+            onClose={closeNewSeason}
+            returnFocusRef={newSeasonBtnRef}
+            initialFocusRef={keepBtnRef}
+          >
+            <div className="sr-dialog-actions">
+              <button type="button" className="sr-btn primary" ref={keepBtnRef} onClick={closeNewSeason}>
+                Garder ma saison
+              </button>
+              <button type="button" className="sr-btn" onClick={restartSeason}>
+                Repartir de zéro
+              </button>
             </div>
-          </div>
+          </Modal>
         )}
         {hasSaveProgress && (
           <p className="sr-menu-summary">
@@ -329,8 +321,8 @@ export default function App() {
           : "Toutes les graines sont débloquées, le potager est à vous."}
       </p>
 
-      <section className="sr-plots" aria-label="Parcelles du potager">
-        {garden.plots.map((plot, index) => {
+      <section className={`sr-plots${garden.unlockedPlots > 6 ? " wide" : ""}`} aria-label="Parcelles du potager">
+        {garden.plots.slice(0, garden.unlockedPlots).map((plot, index) => {
           const ready = plot ? isReady(plot) : false;
           const crop = plot ? CROPS[plot.crop] : null;
           const scale = plot ? (ready ? 1 : 0.52 + 0.42 * (plot.growth / CROPS[plot.crop].days)) : 1;
@@ -397,13 +389,82 @@ export default function App() {
       </section>
 
       <div className="sr-bottom">
-        <button type="button" className="sr-btn primary sr-sleep" onClick={handleSleep}>
-          Dormir
-        </button>
+        <div className="sr-bottom-actions">
+          <button type="button" className="sr-btn primary sr-sleep" onClick={handleSleep}>
+            Dormir
+          </button>
+          <button
+            type="button"
+            className="sr-btn"
+            ref={notebookBtnRef}
+            onClick={() => setShowNotebook(true)}
+          >
+            Carnet
+            {readyRecipes > 0 && (
+              <span className="sr-badge" aria-hidden>
+                {readyRecipes}
+              </span>
+            )}
+          </button>
+        </div>
         <p className="sr-message" role="status" aria-live="polite">
           {message || "Choisissez une graine puis touchez une parcelle vide."}
         </p>
       </div>
+
+      {showNotebook && (
+        <Modal
+          title="Carnet de recettes"
+          description="Cuisinez vos récoltes cumulées : chaque recette donne des pièces, et certaines ouvrent une parcelle."
+          onClose={() => setShowNotebook(false)}
+          returnFocusRef={notebookBtnRef}
+        >
+          <ul className="sr-recipes">
+            {RECIPES.map((recipe) => {
+              const progress = recipeProgress(garden, recipe);
+              return (
+                <li
+                  key={recipe.id}
+                  className="sr-recipe"
+                  data-recipe={recipe.id}
+                  data-ready={progress.ready}
+                  data-done={progress.done}
+                >
+                  <div className="sr-recipe-head">
+                    <b>{recipe.name}</b>
+                    <span>
+                      {recipe.coins} pièces{recipe.plot ? " + 1 parcelle" : ""}
+                    </span>
+                  </div>
+                  <p className="sr-recipe-needs">
+                    {progress.parts.map((part) => `${CROPS[part.crop].name} ${part.have}/${part.need}`).join(" · ")}
+                  </p>
+                  <button
+                    type="button"
+                    className="sr-btn small"
+                    disabled={!progress.ready || progress.done}
+                    aria-label={
+                      progress.done
+                        ? `${recipe.name}, déjà préparée`
+                        : progress.ready
+                          ? `Préparer ${recipe.name}`
+                          : `${recipe.name}, ingrédients manquants`
+                    }
+                    onClick={() => handleCook(recipe.id)}
+                  >
+                    {progress.done ? "Faite" : "Préparer"}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="sr-dialog-actions">
+            <button type="button" className="sr-btn" onClick={() => setShowNotebook(false)}>
+              Fermer
+            </button>
+          </div>
+        </Modal>
+      )}
     </main>
   );
 }

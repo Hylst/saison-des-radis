@@ -20,10 +20,29 @@ export const CROPS: Record<CropId, CropDef> = {
   courge: { id: "courge", name: "Courge", days: 6, seedCost: 6, sellPrice: 24, unlockAt: 6 },
 };
 
-export const PLOT_COUNT = 6;
+export const BASE_PLOTS = 6;
+export const MAX_PLOTS = 8;
 export const WATER_PER_DAY = 3;
 export const START_COINS = 10;
 export const DEFAULT_SEED = 20261215;
+
+export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier";
+
+export interface RecipeDef {
+  id: RecipeId;
+  name: string;
+  needs: Partial<Record<CropId, number>>;
+  coins: number;
+  plot?: boolean;
+}
+
+export const RECIPES: RecipeDef[] = [
+  { id: "salade", name: "Salade croquante", needs: { radis: 2, laitue: 1 }, coins: 6 },
+  { id: "soupe", name: "Soupe de carottes", needs: { carotte: 2, laitue: 1 }, coins: 12, plot: true },
+  { id: "ratatouille", name: "Ratatouille d'été", needs: { tomate: 2, courge: 1 }, coins: 22 },
+  { id: "tarte", name: "Tarte à la courge", needs: { courge: 3, tomate: 1 }, coins: 30 },
+  { id: "panier", name: "Panier garni", needs: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 }, coins: 40 },
+];
 
 export interface Plot {
   crop: CropId;
@@ -39,8 +58,10 @@ export interface GardenState {
   waterLeft: number;
   weather: Weather;
   plots: (Plot | null)[];
+  unlockedPlots: number;
   harvests: Harvests;
   totalHarvested: number;
+  recipes: RecipeId[];
   seed: number;
 }
 
@@ -56,6 +77,10 @@ export function isCropId(value: unknown): value is CropId {
   return typeof value === "string" && (CROP_ORDER as string[]).includes(value);
 }
 
+export function isRecipeId(value: unknown): value is RecipeId {
+  return typeof value === "string" && RECIPES.some((recipe) => recipe.id === value);
+}
+
 function emptyHarvests(): Harvests {
   return { radis: 0, laitue: 0, carotte: 0, tomate: 0, courge: 0 };
 }
@@ -66,9 +91,11 @@ export function createGarden(seed = DEFAULT_SEED): GardenState {
     coins: START_COINS,
     waterLeft: WATER_PER_DAY,
     weather: "soleil",
-    plots: Array.from({ length: PLOT_COUNT }, () => null),
+    plots: Array.from({ length: MAX_PLOTS }, () => null),
+    unlockedPlots: BASE_PLOTS,
     harvests: emptyHarvests(),
     totalHarvested: 0,
+    recipes: [],
     seed,
   };
 }
@@ -110,7 +137,56 @@ export function cloneGarden(state: GardenState): GardenState {
     ...state,
     plots: state.plots.map((plot) => (plot ? { ...plot } : null)),
     harvests: { ...state.harvests },
+    recipes: [...state.recipes],
   };
+}
+
+function plotError(state: GardenState, index: number): string | null {
+  if (index < 0 || index >= MAX_PLOTS) return "Parcelle inconnue.";
+  if (index >= state.unlockedPlots) return "Cette parcelle est encore verrouillée.";
+  return null;
+}
+
+export interface RecipePart {
+  crop: CropId;
+  have: number;
+  need: number;
+}
+
+export interface RecipeProgress {
+  parts: RecipePart[];
+  ready: boolean;
+  done: boolean;
+}
+
+export function recipeProgress(state: GardenState, recipe: RecipeDef): RecipeProgress {
+  const parts = CROP_ORDER.filter((crop) => recipe.needs[crop]).map((crop) => ({
+    crop,
+    have: state.harvests[crop],
+    need: recipe.needs[crop] ?? 0,
+  }));
+  return {
+    parts,
+    ready: parts.every((part) => part.have >= part.need),
+    done: state.recipes.includes(recipe.id),
+  };
+}
+
+export function cookRecipe(state: GardenState, id: RecipeId): ActionResult {
+  const recipe = RECIPES.find((entry) => entry.id === id);
+  if (!recipe) return { state, ok: false, message: "Recette inconnue." };
+  const progress = recipeProgress(state, recipe);
+  if (progress.done) return { state, ok: false, message: `${recipe.name} est déjà préparée.` };
+  if (!progress.ready) return { state, ok: false, message: `Il manque des ingrédients pour la ${recipe.name.toLowerCase()}.` };
+  const next = cloneGarden(state);
+  next.recipes = [...next.recipes, id];
+  next.coins += recipe.coins;
+  let plotText = "";
+  if (recipe.plot && next.unlockedPlots < MAX_PLOTS) {
+    next.unlockedPlots += 1;
+    plotText = " Une nouvelle parcelle est ouverte !";
+  }
+  return { state: next, ok: true, message: `${recipe.name} préparée : ${recipe.coins} pièces.${plotText}` };
 }
 
 export function hasProgress(state: GardenState): boolean {
@@ -123,7 +199,8 @@ export function hasProgress(state: GardenState): boolean {
 }
 
 export function plantAt(state: GardenState, index: number, cropId: CropId): ActionResult {
-  if (index < 0 || index >= PLOT_COUNT) return { state, ok: false, message: "Parcelle inconnue." };
+  const plotIssue = plotError(state, index);
+  if (plotIssue) return { state, ok: false, message: plotIssue };
   if (state.plots[index]) return { state, ok: false, message: "Cette parcelle est déjà occupée." };
   if (!isCropUnlocked(cropId, state.totalHarvested)) {
     const crop = CROPS[cropId];
@@ -140,7 +217,8 @@ export function plantAt(state: GardenState, index: number, cropId: CropId): Acti
 }
 
 export function waterAt(state: GardenState, index: number): ActionResult {
-  if (index < 0 || index >= PLOT_COUNT) return { state, ok: false, message: "Parcelle inconnue." };
+  const plotIssue = plotError(state, index);
+  if (plotIssue) return { state, ok: false, message: plotIssue };
   const plot = state.plots[index];
   if (!plot) return { state, ok: false, message: "Il n'y a rien à arroser ici." };
   const crop = CROPS[plot.crop];
@@ -154,7 +232,8 @@ export function waterAt(state: GardenState, index: number): ActionResult {
 }
 
 export function harvestAt(state: GardenState, index: number): ActionResult {
-  if (index < 0 || index >= PLOT_COUNT) return { state, ok: false, message: "Parcelle inconnue." };
+  const plotIssue = plotError(state, index);
+  if (plotIssue) return { state, ok: false, message: plotIssue };
   const plot = state.plots[index];
   if (!plot) return { state, ok: false, message: "Cette parcelle est vide." };
   const crop = CROPS[plot.crop];

@@ -21,6 +21,13 @@
 - [x] Bilan des récoltes par légume dans le potager
 - [x] Transitions désactivées avec prefers-reduced-motion
 
+## Version 1.2.0
+
+- [x] Carnet de cinq recettes nourries par les récoltes cumulées
+- [x] Récompenses en pièces et deux parcelles supplémentaires à débloquer
+- [x] Panneau Carnet avec progression des ingrédients et recettes déjà faites
+- [x] Sauvegarde version 2 avec migration des saisons version 1
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer
