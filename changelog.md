@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 - 2026-12-17
+
+- Quatre saisons de huit jours (printemps, été, automne, hiver) qui changent les couleurs du potager et la chance de pluie.
+- Deux quêtes du jour, tirées chaque matin, avec une récompense en pièces à réclamer.
+- Animaux du potager : le chat fidèle, l'oiseau des récoltes prêtes, l'escargot les jours de pluie.
+- Feuilles d'automne et flocons d'hiver animés, coupés en mouvement réduit.
+
 ## 1.7.0 - 2026-12-17
 
 - Correction : une recette déjà préparée rend désormais la parcelle qu'elle promet, même si la sauvegarde date d'avant ce gain.

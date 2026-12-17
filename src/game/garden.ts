@@ -1,5 +1,17 @@
 export type CropId = "radis" | "laitue" | "carotte" | "tomate" | "courge" | "poireau";
 export type Weather = "soleil" | "pluie";
+export type Season = "printemps" | "ete" | "automne" | "hiver";
+export type AnimalId = "chat" | "oiseau" | "escargot";
+
+export const SEASONS: Season[] = ["printemps", "ete", "automne", "hiver"];
+export const SEASON_DAYS = 8;
+
+export const SEASON_NAMES: Record<Season, string> = {
+  printemps: "Printemps",
+  ete: "Été",
+  automne: "Automne",
+  hiver: "Hiver",
+};
 
 export interface CropDef {
   id: CropId;
@@ -63,9 +75,7 @@ export const TROPHIES: TrophyDef[] = [
   { id: "saisonnier", name: "Saisonnier", hint: "Atteindre le trentième jour." },
 ];
 
-export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier";
-
-export interface RecipeDef {
+export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier";export interface RecipeDef {
   id: RecipeId;
   name: string;
   needs: Partial<Record<CropId, number>>;
@@ -87,6 +97,41 @@ export interface Plot {
   watered: boolean;
 }
 
+export type QuestId = "recolter" | "arroser" | "planter" | "cuisiner";
+
+export interface QuestDef {
+  id: QuestId;
+  label: string;
+  target: number;
+  reward: number;
+}
+
+export const QUESTS: Record<QuestId, QuestDef> = {
+  recolter: { id: "recolter", label: "Récolter 3 légumes", target: 3, reward: 6 },
+  arroser: { id: "arroser", label: "Arroser 3 parcelles", target: 3, reward: 4 },
+  planter: { id: "planter", label: "Planter 3 graines", target: 3, reward: 4 },
+  cuisiner: { id: "cuisiner", label: "Préparer une recette", target: 1, reward: 8 },
+};
+
+export const QUEST_ORDER: QuestId[] = ["recolter", "arroser", "planter", "cuisiner"];
+
+/** Compteurs de la journée, remis à zéro à chaque nuit. */
+export interface Today {
+  harvested: number;
+  watered: number;
+  planted: number;
+  cooked: number;
+  claimed: QuestId[];
+}
+
+export function emptyToday(): Today {
+  return { harvested: 0, watered: 0, planted: 0, cooked: 0, claimed: [] };
+}
+
+export function isQuestId(value: unknown): value is QuestId {
+  return typeof value === "string" && (QUEST_ORDER as string[]).includes(value);
+}
+
 export type Harvests = Record<CropId, number>;
 
 export interface GardenState {
@@ -100,6 +145,7 @@ export interface GardenState {
   harvests: Harvests;
   totalHarvested: number;
   recipes: RecipeId[];
+  today: Today;
   seed: number;
 }
 
@@ -135,6 +181,7 @@ export function createGarden(seed = DEFAULT_SEED): GardenState {
     harvests: emptyHarvests(),
     totalHarvested: 0,
     recipes: [],
+    today: emptyToday(),
     seed,
   };
 }
@@ -154,7 +201,14 @@ function mulberry32(seed: number): () => number {
 export function weatherForDay(day: number, seed: number): Weather {
   if (day <= 2) return "soleil";
   const rng = mulberry32((seed + day * 977) >>> 0);
-  return rng() < 0.3 ? "pluie" : "soleil";
+  const rainChance = { printemps: 0.3, ete: 0.15, automne: 0.4, hiver: 0.35 }[seasonForDay(day)];
+  return rng() < rainChance ? "pluie" : "soleil";
+}
+
+/** Les saisons tournent toutes les huit jours, en boucle. */
+export function seasonForDay(day: number): Season {
+  const index = Math.floor((Math.max(1, day) - 1) / SEASON_DAYS) % SEASONS.length;
+  return SEASONS[index];
 }
 
 export function isCropUnlocked(cropId: CropId, totalHarvested: number): boolean {
@@ -238,6 +292,7 @@ export function cloneGarden(state: GardenState): GardenState {
     upgrades: { ...state.upgrades },
     harvests: { ...state.harvests },
     recipes: [...state.recipes],
+    today: { ...state.today, claimed: [...state.today.claimed] },
   };
 }
 
@@ -281,6 +336,7 @@ export function cookRecipe(state: GardenState, id: RecipeId): ActionResult {
   const next = cloneGarden(state);
   next.recipes = [...next.recipes, id];
   next.coins += recipe.coins;
+  next.today.cooked += 1;
   let plotText = "";
   if (recipe.plot && next.unlockedPlots < MAX_PLOTS) {
     next.unlockedPlots += 1;
@@ -313,6 +369,7 @@ export function plantAt(state: GardenState, index: number, cropId: CropId): Acti
   const next = cloneGarden(state);
   next.coins -= crop.seedCost;
   next.plots[index] = { crop: cropId, growth: 0, watered: false };
+  next.today.planted += 1;
   return { state: next, ok: true, message: `${crop.name} planté. Arrosez la parcelle avant de dormir.` };
 }
 
@@ -328,6 +385,7 @@ export function waterAt(state: GardenState, index: number): ActionResult {
   const next = cloneGarden(state);
   next.plots[index] = { ...plot, watered: true };
   next.waterLeft -= 1;
+  next.today.watered += 1;
   return { state: next, ok: true, message: `${crop.name} arrosé. Il poussera cette nuit.` };
 }
 
@@ -345,6 +403,7 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
   next.coins += crop.sellPrice;
   next.harvests[plot.crop] += 1;
   next.totalHarvested += 1;
+  next.today.harvested += 1;
   next.plots[index] = null;
   const unlocked = CROP_ORDER.filter((id) => {
     const threshold = CROPS[id].unlockAt;
@@ -375,6 +434,7 @@ export function sleepDay(state: GardenState): ActionResult {
     plot.watered = false;
   }
   next.day += 1;
+  next.today = emptyToday();
   next.waterLeft = waterCapacity(next);
   next.weather = weatherForDay(next.day, next.seed);
   if (next.weather === "pluie") {
@@ -389,4 +449,62 @@ export function sleepDay(state: GardenState): ActionResult {
     ok: true,
     message: `Jour ${next.day} : ${grownText}${weatherText}, l'arrosoir est rempli.`,
   };
+}
+
+/** Deux quetes tirees au sort par jour, de facon deterministe pour une saison donnee. */
+export function dailyQuestIds(state: GardenState): QuestId[] {
+  const rng = mulberry32((state.seed + state.day * 131) >>> 0);
+  const first = Math.floor(rng() * QUEST_ORDER.length);
+  let second = Math.floor(rng() * (QUEST_ORDER.length - 1));
+  if (second >= first) second += 1;
+  return [QUEST_ORDER[first], QUEST_ORDER[second]];
+}
+
+export function questCount(state: GardenState, id: QuestId): number {
+  switch (id) {
+    case "recolter":
+      return state.today.harvested;
+    case "arroser":
+      return state.today.watered;
+    case "planter":
+      return state.today.planted;
+    case "cuisiner":
+      return state.today.cooked;
+  }
+}
+
+export interface QuestState extends QuestDef {
+  count: number;
+  done: boolean;
+  claimed: boolean;
+}
+
+export function questList(state: GardenState): QuestState[] {
+  return dailyQuestIds(state).map((id) => {
+    const def = QUESTS[id];
+    const count = Math.min(def.target, questCount(state, id));
+    return { ...def, count, done: count >= def.target, claimed: state.today.claimed.includes(id) };
+  });
+}
+
+export function claimQuest(state: GardenState, id: QuestId): ActionResult {
+  if (!dailyQuestIds(state).includes(id)) {
+    return { state, ok: false, message: "Cette quête n'est pas celle du jour." };
+  }
+  const quest = questList(state).find((entry) => entry.id === id)!;
+  if (quest.claimed) return { state, ok: false, message: "Quête déjà réclamée." };
+  if (!quest.done) return { state, ok: false, message: "La quête n'est pas encore terminée." };
+  const next = cloneGarden(state);
+  next.coins += quest.reward;
+  next.today.claimed = [...next.today.claimed, id];
+  return { state: next, ok: true, message: `Quête terminée : +${quest.reward} pièces.` };
+}
+
+/** Petites présences décoratives du potager : le chat fidèle, l'oiseau des récoltes, l'escargot de pluie. */
+export function gardenAnimals(state: GardenState): AnimalId[] {
+  const animals: AnimalId[] = [];
+  if (state.day >= 4) animals.push("chat");
+  if (state.plots.some((plot) => plot !== null && isReady(plot))) animals.push("oiseau");
+  if (state.weather === "pluie") animals.push("escargot");
+  return animals;
 }

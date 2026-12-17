@@ -1,7 +1,7 @@
 {
   "name": "la-saison-des-radis",
   "private": true,
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "La Saison des Radis : potager cosy au tour par jour, graines, arrosage, recoltes et progression douce.",
   "type": "module",
   "license": "AGPL-3.0-or-later",

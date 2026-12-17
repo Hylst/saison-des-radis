@@ -572,6 +572,24 @@ button {
 }
 
 /* ---------- potager ---------- */
+.sr-game[data-season="ete"] {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 250, 212, 0.95), transparent 42%),
+    linear-gradient(165deg, #fff6cf 0%, #f6dda0 45%, #d6ab68 100%);
+}
+
+.sr-game[data-season="automne"] {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 238, 198, 0.92), transparent 42%),
+    linear-gradient(165deg, #fdeccb 0%, #ecc994 45%, #b98a54 100%);
+}
+
+.sr-game[data-season="hiver"] {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(250, 252, 255, 0.95), transparent 42%),
+    linear-gradient(165deg, #f4f7fb 0%, #dfe7ee 45%, #b7c4d0 100%);
+}
+
 .sr-game.rain {
   background-image:
     repeating-linear-gradient(115deg, rgba(79, 134, 184, 0.16) 0 2px, transparent 2px 14px),
@@ -1068,6 +1086,319 @@ button {
   line-height: 1.3;
   font-weight: 700;
   color: #4b3520;
+}
+
+/* ---------- quetes du jour ---------- */
+.sr-quests {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sr-quest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px 3px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(93, 60, 27, 0.18);
+  background: rgba(255, 250, 238, 0.72);
+  font-size: 12px;
+  color: #4b3520;
+}
+
+.sr-quest[data-done="true"]:not([data-claimed="true"]) {
+  border-color: rgba(86, 132, 60, 0.5);
+  background: rgba(240, 250, 224, 0.9);
+}
+
+.sr-quest[data-claimed="true"] {
+  opacity: 0.62;
+}
+
+.sr-quest-text {
+  flex: 1;
+  font-weight: 700;
+}
+
+.sr-quest-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #6a4c26;
+}
+
+.sr-btn.tiny {
+  min-height: 32px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+}
+
+@media (pointer: coarse) {
+  .sr-btn.tiny {
+    min-height: 44px;
+  }
+}
+
+/* ---------- animaux du potager ---------- */
+.sr-animals {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sr-animal {
+  position: absolute;
+}
+
+.sr-animal.chat {
+  right: 5%;
+  bottom: 7%;
+  width: 54px;
+  height: 32px;
+  border-radius: 50% 50% 46% 46%;
+  background: #c98a4b;
+  box-shadow: inset -6px -6px 0 rgba(122, 74, 32, 0.28);
+  animation: sr-cat-breathe 4.6s ease-in-out infinite;
+}
+
+.sr-animal.chat::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 22px;
+  border-radius: 50%;
+  background: #d69a5c;
+}
+
+.sr-animal.chat::after {
+  content: "";
+  position: absolute;
+  right: -18px;
+  bottom: 2px;
+  width: 26px;
+  height: 7px;
+  border-radius: 999px;
+  background: #b87a3f;
+  transform: rotate(-18deg);
+}
+
+@keyframes sr-cat-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.9);
+  }
+}
+
+.sr-animal.oiseau {
+  left: 12%;
+  top: 22%;
+  width: 16px;
+  height: 10px;
+  border-radius: 50% 50% 40% 40%;
+  background: #7d94b8;
+  animation: sr-bird-hop 7s ease-in-out infinite;
+}
+
+.sr-animal.oiseau::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6a80a4;
+}
+
+.sr-animal.oiseau::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 4px;
+  width: 10px;
+  height: 4px;
+  border-radius: 50%;
+  background: #99aecd;
+  transform-origin: left center;
+  animation: sr-wing 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes sr-wing {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+
+@keyframes sr-bird-hop {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(30px, -12px);
+  }
+  40% {
+    transform: translate(66px, 4px);
+  }
+  60% {
+    transform: translate(98px, -8px);
+  }
+  80% {
+    transform: translate(40px, 10px);
+  }
+}
+
+.sr-animal.escargot {
+  left: 6%;
+  bottom: 10%;
+  width: 34px;
+  height: 16px;
+  border-radius: 999px;
+  background: #b9a382;
+  animation: sr-snail-slide 9s ease-in-out infinite;
+}
+
+.sr-animal.escargot::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(#a0714a 0 25%, #c99a6d 25% 50%, #a0714a 50% 75%, #c99a6d 75% 100%);
+}
+
+.sr-animal.escargot::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 3px;
+  border-radius: 999px;
+  background: #b9a382;
+}
+
+@keyframes sr-snail-slide {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(42px);
+  }
+}
+
+/* ---------- decorations de saison ---------- */
+.sr-season-deco {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sr-season-deco span {
+  position: absolute;
+  top: -30px;
+  left: 12%;
+  width: 14px;
+  height: 9px;
+  border-radius: 60% 20% 60% 20%;
+  background: #c9762f;
+  opacity: 0.85;
+  animation: sr-leaf-fall 11s linear infinite;
+}
+
+.sr-season-deco span:nth-child(2) {
+  left: 38%;
+  width: 11px;
+  height: 7px;
+  background: #a85a26;
+  animation-duration: 14s;
+  animation-delay: -4s;
+}
+
+.sr-season-deco span:nth-child(3) {
+  left: 64%;
+  background: #d19540;
+  animation-duration: 9s;
+  animation-delay: -7s;
+}
+
+.sr-season-deco span:nth-child(4) {
+  left: 86%;
+  width: 12px;
+  height: 8px;
+  background: #b3642b;
+  animation-duration: 16s;
+  animation-delay: -2s;
+}
+
+@keyframes sr-leaf-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(40px, 55vh) rotate(160deg);
+  }
+  100% {
+    transform: translate(-24px, 110vh) rotate(320deg);
+  }
+}
+
+.sr-season-deco.hiver span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.9;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  animation: sr-snow-fall 13s linear infinite;
+}
+
+.sr-season-deco.hiver span:nth-child(2) {
+  width: 5px;
+  height: 5px;
+  animation-duration: 17s;
+  animation-delay: -6s;
+}
+
+.sr-season-deco.hiver span:nth-child(3) {
+  animation-duration: 10s;
+  animation-delay: -3s;
+}
+
+.sr-season-deco.hiver span:nth-child(4) {
+  width: 4px;
+  height: 4px;
+  animation-duration: 19s;
+  animation-delay: -9s;
+}
+
+@keyframes sr-snow-fall {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(26px, 55vh);
+  }
+  100% {
+    transform: translate(-18px, 110vh);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

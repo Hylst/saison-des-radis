@@ -57,6 +57,13 @@
 - [x] Illustration de menu generee en local, nuages et papillons animes
 - [x] Musique avec accords et pepiements, pluie sonore synthetisee
 
+## Version 1.8.0
+
+- [x] Quatre saisons de huit jours, couleurs et pluie selon la saison
+- [x] Deux quetes du jour avec recompense a reclamer
+- [x] Animaux decoratifs : chat, oiseau, escargot
+- [x] Feuilles d'automne et flocons d'hiver animes
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

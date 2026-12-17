@@ -8,16 +8,21 @@ import {
   CROPS,
   CROP_ORDER,
   RECIPES,
+  SEASON_NAMES,
   TROPHIES,
   buyUpgrade,
+  claimQuest,
   cookRecipe,
+  gardenAnimals,
   hasProgress,
   harvestAt,
   isCropUnlocked,
   isReady,
   objectiveText,
   plantAt,
+  questList,
   recipeProgress,
+  seasonForDay,
   sleepDay,
   trophyList,
   waterAt,
@@ -25,6 +30,7 @@ import {
   weatherForDay,
   type CropId,
   type GardenState,
+  type QuestId,
   type RecipeId,
 } from "./game/garden";
 import { defaultSave, loadSave, normalizeSave, persistSave, type SaveData } from "./game/save";
@@ -165,6 +171,17 @@ export default function App() {
     }
   };
 
+  const handleClaim = (id: QuestId) => {
+    const result = claimQuest(garden, id);
+    setMessage(result.message);
+    if (result.ok) {
+      applyGarden(result.state);
+      audioRef.current?.unlock();
+    } else {
+      audioRef.current?.error();
+    }
+  };
+
   const handleSelectSeed = (cropId: CropId) => {
     if (!isCropUnlocked(cropId, garden.totalHarvested)) return;
     setSelectedSeed(cropId);
@@ -237,6 +254,9 @@ export default function App() {
   const trophies = trophyList(garden);
   const earnedTrophies = trophies.filter((trophy) => trophy.earned).length;
   const canCost = garden.upgrades.can < CAN_MAX ? CAN_COSTS[garden.upgrades.can] : null;
+  const season = seasonForDay(garden.day);
+  const tomorrowSeason = seasonForDay(garden.day + 1);
+  const animals = gardenAnimals(garden);
   const soundLabel = save.soundEnabled ? "Couper le son" : "Activer le son";
 
   if (screen === "menu") {
@@ -326,11 +346,26 @@ export default function App() {
   }
 
   return (
-    <main className={`sr-app sr-game${garden.weather === "pluie" ? " rain" : ""}`}>
+    <main className={`sr-app sr-game${garden.weather === "pluie" ? " rain" : ""}`} data-season={season}>
       {garden.weather === "soleil" && (
         <div className="sr-butterflies" aria-hidden>
           <span className="sr-butterfly one" />
           <span className="sr-butterfly two" />
+        </div>
+      )}
+      {animals.length > 0 && (
+        <div className="sr-animals" aria-hidden>
+          {animals.map((animal) => (
+            <span key={animal} className={`sr-animal ${animal}`} data-animal={animal} />
+          ))}
+        </div>
+      )}
+      {(season === "automne" || season === "hiver") && (
+        <div className={`sr-season-deco ${season}`} aria-hidden>
+          <span />
+          <span />
+          <span />
+          <span />
         </div>
       )}
       {night !== null && (
@@ -347,7 +382,7 @@ export default function App() {
           <h1>La Saison des Radis</h1>
           <p>
             {garden.weather === "pluie" ? <RainIcon /> : <SunIcon />}
-            Jour {garden.day} · {garden.weather === "pluie" ? "Pluie" : "Soleil"}
+            Jour {garden.day} · {SEASON_NAMES[season]} · {garden.weather === "pluie" ? "Pluie" : "Soleil"}
           </p>
         </div>
         <button type="button" className="sr-btn small" onClick={toggleSound}>
@@ -378,10 +413,41 @@ export default function App() {
       )}
 
       <p className="sr-tomorrow">
-        Demain : {weatherForDay(garden.day + 1, garden.seed) === "pluie" ? "Pluie" : "Soleil"}
+        Demain : {tomorrowSeason !== season ? `${SEASON_NAMES[tomorrowSeason]}, ` : ""}
+        {weatherForDay(garden.day + 1, garden.seed) === "pluie" ? "Pluie" : "Soleil"}
       </p>
 
       <p className="sr-objective">{objectiveText(garden)}</p>
+
+      <section className="sr-quests" aria-label="Quêtes du jour">
+        {questList(garden).map((quest) => (
+          <div
+            key={quest.id}
+            className="sr-quest"
+            data-quest={quest.id}
+            data-done={quest.done}
+            data-claimed={quest.claimed}
+          >
+            <span className="sr-quest-text">{quest.label}</span>
+            <span className="sr-quest-count">
+              {quest.count}/{quest.target}
+            </span>
+            <button
+              type="button"
+              className="sr-btn tiny"
+              disabled={!quest.done || quest.claimed}
+              aria-label={
+                quest.claimed
+                  ? `${quest.label}, quête réclamée`
+                  : `${quest.label}, réclamer ${quest.reward} pièces`
+              }
+              onClick={() => handleClaim(quest.id)}
+            >
+              {quest.claimed ? "Reçue" : `+${quest.reward}`}
+            </button>
+          </div>
+        ))}
+      </section>
 
       <section className={`sr-plots${garden.unlockedPlots > 6 ? " wide" : ""}`} aria-label="Parcelles du potager">
         {garden.plots.slice(0, garden.unlockedPlots).map((plot, index) => {

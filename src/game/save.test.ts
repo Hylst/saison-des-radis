@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASE_PLOTS, MAX_PLOTS } from "./garden";
+import { BASE_PLOTS, MAX_PLOTS, emptyToday } from "./garden";
 import { SAVE_KEY, defaultSave, loadSave, normalizeSave, persistSave } from "./save";
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -73,6 +73,15 @@ describe("sauvegarde de La Saison des Radis", () => {
     expect(save.garden.unlockedPlots).toBe(MAX_PLOTS);
     const partial = normalizeSave({ version: 2, garden: { unlockedPlots: 6, recipes: ["soupe"] } });
     expect(partial.garden.unlockedPlots).toBe(BASE_PLOTS + 1);
+  });
+
+  it("normalise les compteurs du jour et les quetes reclamees", () => {
+    const save = normalizeSave({
+      version: 2,
+      garden: { today: { harvested: 2.8, watered: -1, planted: "x", cooked: 1, claimed: ["planter", "inconnue", "planter"] } },
+    });
+    expect(save.garden.today).toEqual({ harvested: 2, watered: 0, planted: 0, cooked: 1, claimed: ["planter"] });
+    expect(normalizeSave({ version: 2, garden: {} }).garden.today).toEqual(emptyToday());
   });
 
   it("borne les valeurs absurdes sans casser la saison", () => {

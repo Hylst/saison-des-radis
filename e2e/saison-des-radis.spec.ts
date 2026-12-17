@@ -318,6 +318,40 @@ test("carnet : trophees gagnes et arrosoir ameliore", async ({ page }) => {
   expect(persisted).toBe(1);
 });
 
+test("quetes du jour : deux quetes, une recompense reclamee", async ({ page }) => {
+  await seedSave(page, { today: { harvested: 5, watered: 5, planted: 5, cooked: 5 } });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator(".sr-quest")).toHaveCount(2);
+  const first = page.locator(".sr-quest").first();
+  const reward = Number(((await first.locator("button").textContent()) ?? "").replace("+", ""));
+  expect(reward).toBeGreaterThan(0);
+  await expect(page.getByTestId("coins")).toHaveText("30");
+  await first.locator("button").click();
+  await expect(page.getByTestId("coins")).toHaveText(String(30 + reward));
+  await expect(first).toHaveAttribute("data-claimed", "true");
+  await expect(first.locator("button")).toBeDisabled();
+});
+
+test("saisons : l en-tete suit le calendrier de huit jours", async ({ page }) => {
+  await seedSave(page, { day: 17 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator(".sr-title p")).toContainText("Jour 17");
+  await expect(page.locator(".sr-title p")).toContainText("Automne");
+  await expect(page.locator(".sr-game")).toHaveAttribute("data-season", "automne");
+  await expect(page.locator(".sr-season-deco.automne span")).toHaveCount(4);
+});
+
+test("animaux : presents selon le jour et la meteo", async ({ page }) => {
+  await seedSave(page, { day: 6, weather: "pluie" });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator('[data-animal="chat"]')).toHaveCount(1);
+  await expect(page.locator('[data-animal="escargot"]')).toHaveCount(1);
+  await expect(page.locator('[data-animal="oiseau"]')).toHaveCount(0);
+});
+
 test("mobile 390 x 844 : pas de debordement horizontal", async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: test.info().project.use.baseURL,

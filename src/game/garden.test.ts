@@ -5,14 +5,20 @@ import {
   CROP_ORDER,
   DEFAULT_SEED,
   MAX_PLOTS,
+  QUESTS,
   RECIPES,
+  SEASONS,
   SEASON_GOAL,
   START_COINS,
   TROPHIES,
   WATER_PER_DAY,
   buyUpgrade,
+  claimQuest,
   cookRecipe,
   createGarden,
+  dailyQuestIds,
+  emptyToday,
+  gardenAnimals,
   goalReached,
   hasProgress,
   harvestAt,
@@ -21,7 +27,9 @@ import {
   nextLockedCrop,
   objectiveText,
   plantAt,
+  questList,
   recipeProgress,
+  seasonForDay,
   sleepDay,
   trophyList,
   waterAt,
@@ -298,5 +306,78 @@ describe("potager de La Saison des Radis", () => {
     expect(isCropUnlocked("tomate", garden.totalHarvested)).toBe(false);
     expect(CROP_ORDER).toHaveLength(6);
     expect(plantAt(garden, 0, "carotte").ok).toBe(true);
+  });
+
+  it("fait tourner les quatre saisons tous les huit jours", () => {
+    expect(SEASONS).toEqual(["printemps", "ete", "automne", "hiver"]);
+    expect(seasonForDay(1)).toBe("printemps");
+    expect(seasonForDay(8)).toBe("printemps");
+    expect(seasonForDay(9)).toBe("ete");
+    expect(seasonForDay(16)).toBe("ete");
+    expect(seasonForDay(17)).toBe("automne");
+    expect(seasonForDay(24)).toBe("automne");
+    expect(seasonForDay(25)).toBe("hiver");
+    expect(seasonForDay(32)).toBe("hiver");
+    expect(seasonForDay(33)).toBe("printemps");
+  });
+
+  it("propose deux quetes du jour, deterministes, et les remet a zero en dormant", () => {
+    let garden = createGarden();
+    const first = questList(garden);
+    expect(first).toHaveLength(2);
+    expect(new Set(first.map((quest) => quest.id)).size).toBe(2);
+    expect(questList(createGarden()).map((quest) => quest.id)).toEqual(first.map((quest) => quest.id));
+    expect(garden.today).toEqual(emptyToday());
+    garden = plantAt(garden, 0, "radis").state;
+    expect(garden.today.planted).toBe(1);
+    garden = sleepDay(garden).state;
+    expect(garden.today).toEqual(emptyToday());
+  });
+
+  it("valide une quete terminee puis la paie une seule fois", () => {
+    const garden = createGarden();
+    const id = dailyQuestIds(garden)[0];
+    const def = QUESTS[id];
+    const counter = { recolter: "harvested", arroser: "watered", planter: "planted", cuisiner: "cooked" } as const;
+    expect(questList(garden).find((quest) => quest.id === id)?.done).toBe(false);
+    expect(claimQuest(garden, id).ok).toBe(false);
+    const filled = { ...garden, today: { ...garden.today, [counter[id]]: def.target } };
+    const quest = questList(filled).find((entry) => entry.id === id)!;
+    expect(quest.done).toBe(true);
+    const claimed = claimQuest(filled, id);
+    expect(claimed.ok).toBe(true);
+    expect(claimed.state.coins).toBe(START_COINS + def.reward);
+    expect(claimed.state.today.claimed).toEqual([id]);
+    expect(claimQuest(claimed.state, id).ok).toBe(false);
+    const other = dailyQuestIds(garden).find((quest) => quest !== id)!;
+    expect(claimQuest(filled, other).ok).toBe(false);
+  });
+
+  it("compte recoltes et recettes du jour", () => {
+    let garden = createGarden();
+    garden = {
+      ...garden,
+      plots: garden.plots.map((_, index) =>
+        index === 0 ? { crop: "radis" as const, growth: CROPS.radis.days, watered: false } : null,
+      ),
+    };
+    garden = harvestAt(garden, 0).state;
+    expect(garden.today.harvested).toBe(1);
+    garden = { ...garden, harvests: { ...garden.harvests, radis: 2, laitue: 1 } };
+    garden = cookRecipe(garden, "salade").state;
+    expect(garden.today.cooked).toBe(1);
+  });
+
+  it("fait vivre les animaux selon la meteo et le potager", () => {
+    const fresh = createGarden();
+    expect(gardenAnimals(fresh)).toEqual([]);
+    expect(gardenAnimals({ ...fresh, day: 5 })).toEqual(["chat"]);
+    expect(gardenAnimals({ ...fresh, weather: "pluie" })).toEqual(["escargot"]);
+    const ready = {
+      ...fresh,
+      plots: [{ crop: "radis" as const, growth: CROPS.radis.days, watered: false }, ...fresh.plots.slice(1)],
+    };
+    expect(gardenAnimals(ready)).toEqual(["oiseau"]);
+    expect(gardenAnimals({ ...ready, day: 5, weather: "pluie" })).toEqual(["chat", "oiseau", "escargot"]);
   });
 });

@@ -46,6 +46,14 @@ collection des six légumes, recettes, parcelles, trentième jour) et une
 boutique : l'arrosoir s'améliore jusqu'à trois niveaux, une goutte par jour
 en plus, pour 20, 40 puis 80 pièces.
 
+## Saisons, quêtes et animaux
+
+Les saisons tournent tous les huit jours : printemps, été, automne, hiver,
+chacune avec ses couleurs et sa chance de pluie. Chaque matin propose deux
+quêtes du jour (récolter, arroser, planter, cuisiner) récompensées en pièces.
+Le potager s'anime aussi : un chat s'installe après quelques jours, un oiseau
+veille sur les récoltes prêtes et un escargot sort sous la pluie.
+
 ## Musique et animations
 
 Une musique d'ambiance douce est synthétisée en Web Audio (boucle pentatonique
