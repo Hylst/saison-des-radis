@@ -63,6 +63,17 @@ export function CropIcon({ crop, scale = 1, ready = false }: CropIconProps) {
             <ellipse cx="34" cy="57" rx="6" ry="4" fill="#ffffff" opacity="0.26" />
           </>
         )}
+        {crop === "poireau" && (
+          <>
+            <path d="M44 50 C40 38 38 24 40 12 C46 20 49 34 50 48 Z" fill="#4f8a3d" />
+            <path d="M50 48 C50 32 54 18 62 10 C62 22 58 36 54 48 Z" fill="#6ba94f" />
+            <path d="M48 49 C45 38 45 28 47 20 C52 28 52 38 52 49 Z" fill="#5f9c47" />
+            <path d="M41 52 C36 60 34 72 36 84 C38 93 62 93 64 84 C66 72 64 60 59 52 C54 48 46 48 41 52 Z" fill="#f4f1e0" />
+            <path d="M41 60 C46 57 54 57 59 60 M39 72 C46 69 54 69 61 72" stroke="#d8d2b4" strokeWidth="1.8" fill="none" opacity="0.8" />
+            <path d="M36 84 C42 88 58 88 64 84" stroke="#cfc9a8" strokeWidth="1.5" fill="none" />
+            <path d="M47 14 C49 26 50 38 50 48" stroke="#3f7a33" strokeWidth="1.6" fill="none" opacity="0.6" />
+          </>
+        )}
       </g>
       {ready && (
         <g fill="#fff3b0">

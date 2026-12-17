@@ -12,7 +12,7 @@ import {
   harvestAt,
   isCropUnlocked,
   isReady,
-  nextLockedCrop,
+  objectiveText,
   plantAt,
   recipeProgress,
   sleepDay,
@@ -192,7 +192,6 @@ export default function App() {
   };
 
   const hasSaveProgress = hasProgress(garden);
-  const nextLock = nextLockedCrop(garden.totalHarvested);
   const readyRecipes = RECIPES.filter((recipe) => {
     const progress = recipeProgress(garden, recipe);
     return progress.ready && !progress.done;
@@ -210,7 +209,7 @@ export default function App() {
           <p className="sr-tagline">Le potager qui se la joue tranquille.</p>
         </header>
         <p className="sr-intro">
-          Six parcelles, un arrosoir de trois gouttes par jour et des graines qui poussent pendant la
+          Six parcelles au départ, un arrosoir de trois gouttes par jour et des graines qui poussent pendant la
           nuit. Plantez, arrosez, dormez, récoltez : chaque récolte rapporte des pièces et débloque de
           nouveaux légumes.
         </p>
@@ -315,11 +314,7 @@ export default function App() {
         Demain : {weatherForDay(garden.day + 1, garden.seed) === "pluie" ? "Pluie" : "Soleil"}
       </p>
 
-      <p className="sr-objective">
-        {nextLock
-          ? `Objectif : ${nextLock.unlockAt} récoltes pour débloquer la ${nextLock.name.toLowerCase()} (${garden.totalHarvested}/${nextLock.unlockAt}).`
-          : "Toutes les graines sont débloquées, le potager est à vous."}
-      </p>
+      <p className="sr-objective">{objectiveText(garden)}</p>
 
       <section className={`sr-plots${garden.unlockedPlots > 6 ? " wide" : ""}`} aria-label="Parcelles du potager">
         {garden.plots.slice(0, garden.unlockedPlots).map((plot, index) => {

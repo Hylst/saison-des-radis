@@ -28,6 +28,12 @@
 - [x] Panneau Carnet avec progression des ingrédients et recettes déjà faites
 - [x] Sauvegarde version 2 avec migration des saisons version 1
 
+## Version 1.3.0
+
+- [x] Sixieme legume, le poireau (sept jours, debloque apres dix recoltes)
+- [x] Huitieme parcelle ouverte par le panier garni
+- [x] Objectif de saison « Grande recolte » a trente recoltes
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

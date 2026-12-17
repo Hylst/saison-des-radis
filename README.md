@@ -6,8 +6,8 @@ Joue sur : [games.hylst.fr/saison-des-radis/](https://games.hylst.fr/saison-des-
 
 ## Comment jouer
 
-Six parcelles, un arrosoir de trois gouttes par jour et cinq légumes à
-cultiver. Choisissez une graine, touchez une parcelle vide pour semer, puis
+Six parcelles au départ, un arrosoir de trois gouttes par jour et six légumes à
+cultiver. Les recettes peuvent ouvrir deux parcelles de plus. Choisissez une graine, touchez une parcelle vide pour semer, puis
 touchez-la à nouveau pour arroser. Le bouton Dormir passe au jour suivant :
 les légumes arrosés poussent d'un cran, l'arrosoir se remplit et la pluie
 arrose tout le potager. Le résumé de la nuit et la météo du lendemain
@@ -21,12 +21,14 @@ le récolter et encaisser ses pièces.
 - **Carotte** : 4 jours, 3 pièces, rapporte 11 pièces, débloquée après 2 récoltes.
 - **Tomate** : 5 jours, 4 pièces, rapporte 16 pièces, débloquée après 4 récoltes.
 - **Courge** : 6 jours, 6 pièces, rapporte 24 pièces, débloquée après 6 récoltes.
+- **Poireau** : 7 jours, 8 pièces, rapporte 32 pièces, débloqué après 10 récoltes.
 
 ## Carnet de recettes
 
 Le bouton Carnet liste cinq recettes à préparer avec les récoltes cumulées.
 Chaque recette donne des pièces, et deux d'entre elles ouvrent une parcelle
-en plus (septième puis huitième). La progression des ingrédients s'affiche
+en plus (septième puis huitième). L'objectif de saison, la « Grande récolte »,
+se débloque à trente récoltes. La progression des ingrédients s'affiche
 recette par recette.
 
 ## Sauvegarde

@@ -6,15 +6,18 @@ import {
   DEFAULT_SEED,
   MAX_PLOTS,
   RECIPES,
+  SEASON_GOAL,
   START_COINS,
   WATER_PER_DAY,
   cookRecipe,
   createGarden,
+  goalReached,
   hasProgress,
   harvestAt,
   isCropUnlocked,
   isReady,
   nextLockedCrop,
+  objectiveText,
   plantAt,
   recipeProgress,
   sleepDay,
@@ -199,6 +202,44 @@ describe("potager de La Saison des Radis", () => {
     expect(plantAt(cooked.state, MAX_PLOTS - 1, "radis").ok).toBe(false);
   });
 
+  it("le panier garni ouvre la huitieme et derniere parcelle", () => {
+    const garden = createGarden();
+    let full = { ...garden, harvests: { ...garden.harvests, radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 } };
+    full = cookRecipe(full, "soupe").state;
+    expect(full.unlockedPlots).toBe(BASE_PLOTS + 1);
+    const cooked = cookRecipe(full, "panier");
+    expect(cooked.ok).toBe(true);
+    expect(cooked.state.unlockedPlots).toBe(MAX_PLOTS);
+    expect(plantAt(cooked.state, MAX_PLOTS - 1, "radis").ok).toBe(true);
+  });
+
+  it("debloque le poireau apres dix recoltes et le fait pousser en sept jours", () => {
+    let garden = createGarden();
+    expect(isCropUnlocked("poireau", 9)).toBe(false);
+    expect(isCropUnlocked("poireau", 10)).toBe(true);
+    garden = { ...garden, coins: 50, totalHarvested: 10 };
+    const planted = plantAt(garden, 0, "poireau");
+    expect(planted.ok).toBe(true);
+    expect(planted.state.plots[0]).toEqual({ crop: "poireau", growth: 0, watered: false });
+    let loop = planted.state;
+    for (let day = 0; day < 7; day += 1) {
+      loop = waterAt(loop, 0).state;
+      loop = sleepDay(loop).state;
+    }
+    expect(isReady(loop.plots[0]!)).toBe(true);
+    expect(CROP_ORDER).toHaveLength(6);
+  });
+
+  it("decrit l objectif : prochaine graine, grande recolte, saison accomplie", () => {
+    expect(objectiveText(createGarden())).toContain("2 récoltes pour débloquer la carotte");
+    const allSeeds = { ...createGarden(), totalHarvested: SEASON_GOAL - 2 };
+    expect(objectiveText(allSeeds)).toContain(`Grande récolte (${SEASON_GOAL - 2}/${SEASON_GOAL})`);
+    expect(goalReached(allSeeds)).toBe(false);
+    const finished = { ...createGarden(), totalHarvested: SEASON_GOAL };
+    expect(goalReached(finished)).toBe(true);
+    expect(objectiveText(finished)).toBe("Grande récolte atteinte : le potager est à vous.");
+  });
+
   it("debloque la carotte apres deux recoltes", () => {
     let garden = createGarden();
     for (let harvestCount = 0; harvestCount < 2; harvestCount += 1) {
@@ -214,7 +255,7 @@ describe("potager de La Saison des Radis", () => {
     expect(garden.totalHarvested).toBe(2);
     expect(isCropUnlocked("carotte", garden.totalHarvested)).toBe(true);
     expect(isCropUnlocked("tomate", garden.totalHarvested)).toBe(false);
-    expect(CROP_ORDER).toHaveLength(5);
+    expect(CROP_ORDER).toHaveLength(6);
     expect(plantAt(garden, 0, "carotte").ok).toBe(true);
   });
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 - 2026-12-17
+
+- Sixième légume : le poireau, sept jours de pousse, débloqué après dix récoltes.
+- Le panier garni ouvre la huitième et dernière parcelle.
+- Objectif de saison : « Grande récolte » à trente récoltes, avec la ligne d'objectif qui suit la progression.
+
 ## 1.2.0 - 2026-12-17
 
 - Carnet de recettes : cinq recettes à préparer avec les récoltes cumulées, chacune récompensée en pièces.

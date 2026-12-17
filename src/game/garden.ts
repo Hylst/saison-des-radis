@@ -1,4 +1,4 @@
-export type CropId = "radis" | "laitue" | "carotte" | "tomate" | "courge";
+export type CropId = "radis" | "laitue" | "carotte" | "tomate" | "courge" | "poireau";
 export type Weather = "soleil" | "pluie";
 
 export interface CropDef {
@@ -10,7 +10,7 @@ export interface CropDef {
   unlockAt: number;
 }
 
-export const CROP_ORDER: CropId[] = ["radis", "laitue", "carotte", "tomate", "courge"];
+export const CROP_ORDER: CropId[] = ["radis", "laitue", "carotte", "tomate", "courge", "poireau"];
 
 export const CROPS: Record<CropId, CropDef> = {
   radis: { id: "radis", name: "Radis", days: 2, seedCost: 1, sellPrice: 4, unlockAt: 0 },
@@ -18,6 +18,7 @@ export const CROPS: Record<CropId, CropDef> = {
   carotte: { id: "carotte", name: "Carotte", days: 4, seedCost: 3, sellPrice: 11, unlockAt: 2 },
   tomate: { id: "tomate", name: "Tomate", days: 5, seedCost: 4, sellPrice: 16, unlockAt: 4 },
   courge: { id: "courge", name: "Courge", days: 6, seedCost: 6, sellPrice: 24, unlockAt: 6 },
+  poireau: { id: "poireau", name: "Poireau", days: 7, seedCost: 8, sellPrice: 32, unlockAt: 10 },
 };
 
 export const BASE_PLOTS = 6;
@@ -25,6 +26,7 @@ export const MAX_PLOTS = 8;
 export const WATER_PER_DAY = 3;
 export const START_COINS = 10;
 export const DEFAULT_SEED = 20261215;
+export const SEASON_GOAL = 30;
 
 export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier";
 
@@ -41,7 +43,7 @@ export const RECIPES: RecipeDef[] = [
   { id: "soupe", name: "Soupe de carottes", needs: { carotte: 2, laitue: 1 }, coins: 12, plot: true },
   { id: "ratatouille", name: "Ratatouille d'été", needs: { tomate: 2, courge: 1 }, coins: 22 },
   { id: "tarte", name: "Tarte à la courge", needs: { courge: 3, tomate: 1 }, coins: 30 },
-  { id: "panier", name: "Panier garni", needs: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 }, coins: 40 },
+  { id: "panier", name: "Panier garni", needs: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 }, coins: 40, plot: true },
 ];
 
 export interface Plot {
@@ -82,7 +84,7 @@ export function isRecipeId(value: unknown): value is RecipeId {
 }
 
 function emptyHarvests(): Harvests {
-  return { radis: 0, laitue: 0, carotte: 0, tomate: 0, courge: 0 };
+  return { radis: 0, laitue: 0, carotte: 0, tomate: 0, courge: 0, poireau: 0 };
 }
 
 export function createGarden(seed = DEFAULT_SEED): GardenState {
@@ -120,6 +122,22 @@ export function weatherForDay(day: number, seed: number): Weather {
 
 export function isCropUnlocked(cropId: CropId, totalHarvested: number): boolean {
   return totalHarvested >= CROPS[cropId].unlockAt;
+}
+
+export function goalReached(state: GardenState): boolean {
+  return state.totalHarvested >= SEASON_GOAL;
+}
+
+/** Ligne d'objectif du potager : prochaine graine, grande recolte ou saison accomplie. */
+export function objectiveText(state: GardenState): string {
+  const next = nextLockedCrop(state.totalHarvested);
+  if (next) {
+    return `Objectif : ${next.unlockAt} récoltes pour débloquer la ${next.name.toLowerCase()} (${state.totalHarvested}/${next.unlockAt}).`;
+  }
+  if (!goalReached(state)) {
+    return `Toutes les graines sont débloquées. Objectif : ${SEASON_GOAL} récoltes pour la Grande récolte (${state.totalHarvested}/${SEASON_GOAL}).`;
+  }
+  return "Grande récolte atteinte : le potager est à vous.";
 }
 
 export function nextLockedCrop(totalHarvested: number): CropDef | null {

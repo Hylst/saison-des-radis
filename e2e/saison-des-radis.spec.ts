@@ -1,4 +1,26 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function seedSave(page: Page, garden: Record<string, unknown>) {
+  await page.addInitScript((data) => {
+    localStorage.setItem("saison-des-radis-v1", JSON.stringify({
+      version: 2,
+      soundEnabled: false,
+      garden: {
+        day: 6,
+        coins: 30,
+        waterLeft: 3,
+        weather: "soleil",
+        seed: 20261215,
+        plots: Array.from({ length: 8 }, () => null),
+        unlockedPlots: 6,
+        harvests: {},
+        totalHarvested: 0,
+        recipes: [],
+        ...data,
+      },
+    }));
+  }, garden);
+}
 
 async function trackErrors(page: import("@playwright/test").Page) {
   const errors: string[] = [];
@@ -138,32 +160,35 @@ test("carnet : preparer la salade apres les recoltes", async ({ page }) => {
   await expect(carnetBtn).toBeFocused();
 });
 
-test("carnet : une recette ouvre la septieme parcelle", async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem("saison-des-radis-v1", JSON.stringify({
-      version: 2,
-      soundEnabled: false,
-      garden: {
-        day: 6,
-        coins: 30,
-        waterLeft: 3,
-        weather: "soleil",
-        seed: 20261215,
-        plots: Array.from({ length: 8 }, () => null),
-        unlockedPlots: 6,
-        harvests: { radis: 0, laitue: 1, carotte: 2, tomate: 0, courge: 0 },
-        totalHarvested: 3,
-        recipes: [],
-      },
-    }));
+test("carnet : deux recettes ouvrent les deux dernieres parcelles", async ({ page }) => {
+  await seedSave(page, {
+    harvests: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 },
+    totalHarvested: 10,
   });
   await page.goto("./");
   await page.getByRole("button", { name: "Continuer la saison" }).click();
   await expect(page.locator('button[data-plot-index="6"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Carnet" }).click();
   await page.locator('[data-recipe="soupe"] button').click();
+  await page.locator('[data-recipe="panier"] button').click();
   await page.getByRole("button", { name: "Fermer" }).click();
   await expect(page.locator('button[data-plot-index="6"]')).toBeVisible();
+  await expect(page.locator('button[data-plot-index="7"]')).toBeVisible();
+});
+
+test("poireau debloque et objectif de grande recolte", async ({ page }) => {
+  await seedSave(page, { totalHarvested: 29, coins: 100 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator('button[data-seed="poireau"]')).toBeEnabled();
+  await expect(page.locator(".sr-objective")).toContainText("Grande récolte (29/30)");
+});
+
+test("grande recolte atteinte", async ({ page }) => {
+  await seedSave(page, { totalHarvested: 30 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator(".sr-objective")).toHaveText("Grande récolte atteinte : le potager est à vous.");
 });
 
 test("mobile 320 x 568 : pas de debordement horizontal", async ({ browser }) => {
