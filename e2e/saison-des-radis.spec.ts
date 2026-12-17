@@ -41,9 +41,17 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "La Saison des Radis" })).toBeVisible();
   await expect(page.getByTestId("game-version")).toHaveText(/^Version \d+\.\d+\.\d+$/);
+  await expect(page.locator(".sr-cloud")).toHaveCount(2);
+  const cloudAnimation = await page.locator(".sr-cloud").first().evaluate((element) => getComputedStyle(element).animationName);
+  expect(cloudAnimation).toBe("sr-cloud-drift");
+  const menuArt = page.locator(".sr-menu-art");
+  await expect
+    .poll(() => menuArt.evaluate((element) => (element as HTMLImageElement).complete && (element as HTMLImageElement).naturalWidth > 0))
+    .toBe(true);
   await expect(page.getByText("Geoffroy Streit (Hylst)")).toBeVisible();
   await expect(page.getByText("Graphismes générés par IA")).toBeVisible();
   await page.getByRole("button", { name: "Commencer la saison" }).click();
+  await expect(page.locator(".sr-butterfly")).toHaveCount(2);
   const plot = page.locator('button[data-plot-index="0"]');
   await expect(page.locator(".sr-tomorrow")).toHaveText("Demain : Soleil");
   await plot.click();
@@ -133,6 +141,8 @@ test("mouvement reduit : aucune transition", async ({ browser }) => {
   });
   const page = await context.newPage();
   await page.goto("./");
+  const cloudAnimation = await page.locator(".sr-cloud").first().evaluate((element) => getComputedStyle(element).animationName);
+  expect(cloudAnimation).toBe("none");
   const duration = await page
     .getByRole("button", { name: "Commencer la saison" })
     .evaluate((element) => getComputedStyle(element).transitionDuration);
@@ -287,6 +297,25 @@ test("une sauvegarde v1 est reprise telle quelle", async ({ page }) => {
   await page.getByRole("button", { name: "Continuer la saison" }).click();
   await expect(page.getByTestId("coins")).toHaveText("25");
   await expect(page.locator('button[data-plot-index="5"]')).toHaveAttribute("data-crop", "radis");
+});
+
+test("carnet : trophees gagnes et arrosoir ameliore", async ({ page }) => {
+  await seedSave(page, { totalHarvested: 4, harvests: { radis: 3, laitue: 1 }, coins: 30 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await page.getByRole("button", { name: "Carnet" }).click();
+  await expect(page.locator('[data-trophy="premiere-recolte"]')).toHaveAttribute("data-earned", "true");
+  await expect(page.locator('[data-trophy="jardinier"]')).toHaveAttribute("data-earned", "false");
+  await expect(page.getByTestId("water-left")).toHaveText("3/3");
+  await page.getByRole("button", { name: /Arrosoir \+1 goutte/ }).click();
+  await expect(page.getByTestId("water-left")).toHaveText("4/4");
+  await expect(page.getByRole("button", { name: /Arrosoir \+1 goutte/ })).toContainText("40 pièces");
+  await page.getByRole("button", { name: "Fermer" }).click();
+  const persisted = await page.evaluate(() => {
+    const raw = localStorage.getItem("saison-des-radis-v1");
+    return raw ? (JSON.parse(raw).garden.upgrades.can as number) : -1;
+  });
+  expect(persisted).toBe(1);
 });
 
 test("mobile 390 x 844 : pas de debordement horizontal", async ({ browser }) => {

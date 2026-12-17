@@ -3,10 +3,13 @@ import { CropIcon } from "./components/CropIcon";
 import { Modal } from "./components/Modal";
 import { PotagerAudio } from "./game/audio";
 import {
+  CAN_COSTS,
+  CAN_MAX,
   CROPS,
   CROP_ORDER,
   RECIPES,
-  WATER_PER_DAY,
+  TROPHIES,
+  buyUpgrade,
   cookRecipe,
   hasProgress,
   harvestAt,
@@ -16,7 +19,9 @@ import {
   plantAt,
   recipeProgress,
   sleepDay,
+  trophyList,
   waterAt,
+  waterCapacity,
   weatherForDay,
   type CropId,
   type GardenState,
@@ -110,6 +115,7 @@ export default function App() {
     setMessage("Jour 1 au potager. Choisissez une graine et plantez.");
     setScreen("playing");
     audioRef.current?.click();
+    audioRef.current?.setWeather("soleil");
     audioRef.current?.startMusic();
   };
 
@@ -117,6 +123,7 @@ export default function App() {
     setMessage(garden.weather === "pluie" ? "Il pleut, le potager est arrosé." : "Bonjour au potager.");
     setScreen("playing");
     audioRef.current?.click();
+    audioRef.current?.setWeather(garden.weather);
     audioRef.current?.startMusic();
   };
 
@@ -142,6 +149,17 @@ export default function App() {
       applyGarden(result.state);
       if (gainedPlot) audioRef.current?.unlock();
       else audioRef.current?.cook();
+    } else {
+      audioRef.current?.error();
+    }
+  };
+
+  const handleBuyCan = () => {
+    const result = buyUpgrade(garden, "can");
+    setMessage(result.message);
+    if (result.ok) {
+      applyGarden(result.state);
+      audioRef.current?.unlock();
     } else {
       audioRef.current?.error();
     }
@@ -193,6 +211,7 @@ export default function App() {
     applyGarden(result.state);
     setMessage(result.message);
     audioRef.current?.sleep();
+    audioRef.current?.setWeather(result.state.weather);
     setNight(result.state.day);
   };
 
@@ -215,6 +234,9 @@ export default function App() {
     const progress = recipeProgress(garden, recipe);
     return progress.ready && !progress.done;
   }).length;
+  const trophies = trophyList(garden);
+  const earnedTrophies = trophies.filter((trophy) => trophy.earned).length;
+  const canCost = garden.upgrades.can < CAN_MAX ? CAN_COSTS[garden.upgrades.can] : null;
   const soundLabel = save.soundEnabled ? "Couper le son" : "Activer le son";
 
   if (screen === "menu") {
@@ -222,11 +244,22 @@ export default function App() {
       <main className="sr-app sr-menu">
         <div className="sr-sun" aria-hidden />
         <div className="sr-hill" aria-hidden />
+        <div className="sr-clouds" aria-hidden>
+          <span className="sr-cloud one" />
+          <span className="sr-cloud two" />
+        </div>
         <header className="sr-menu-head">
           <p className="sr-kicker">Potager tranquille, jour après jour</p>
           <h1>La Saison des Radis</h1>
           <p className="sr-tagline">Le potager qui se la joue tranquille.</p>
         </header>
+        <img
+          className="sr-menu-art"
+          src={`${import.meta.env.BASE_URL}images/menu-potager.webp`}
+          alt=""
+          width={768}
+          height={384}
+        />
         <p className="sr-intro">
           Six parcelles au départ, un arrosoir de trois gouttes par jour et des graines qui poussent pendant la
           nuit. Plantez, arrosez, dormez, récoltez : chaque récolte rapporte des pièces et débloque de
@@ -294,6 +327,12 @@ export default function App() {
 
   return (
     <main className={`sr-app sr-game${garden.weather === "pluie" ? " rain" : ""}`}>
+      {garden.weather === "soleil" && (
+        <div className="sr-butterflies" aria-hidden>
+          <span className="sr-butterfly one" />
+          <span className="sr-butterfly two" />
+        </div>
+      )}
       {night !== null && (
         <div className="sr-night" aria-hidden>
           <span className="sr-night-moon" />
@@ -321,7 +360,7 @@ export default function App() {
           Pièces <b data-testid="coins">{garden.coins}</b>
         </span>
         <span className="sr-stat">
-          Arrosoir <b data-testid="water-left">{garden.waterLeft}/{WATER_PER_DAY}</b>
+          Arrosoir <b data-testid="water-left">{garden.waterLeft}/{waterCapacity(garden)}</b>
         </span>
         <span className="sr-stat">
           Récoltes <b data-testid="harvest-count">{garden.totalHarvested}</b>
@@ -497,6 +536,44 @@ export default function App() {
               );
             })}
           </ul>
+
+          <h3 className="sr-section-title">
+            Trophées <span>{earnedTrophies}/{TROPHIES.length}</span>
+          </h3>
+          <ul className="sr-trophies">
+            {trophies.map((trophy) => (
+              <li key={trophy.id} className="sr-trophy" data-trophy={trophy.id} data-earned={trophy.earned}>
+                <span className="sr-trophy-mark" aria-hidden>
+                  {trophy.earned ? "★" : "☆"}
+                </span>
+                <span className="sr-trophy-text">
+                  <b>{trophy.name}</b>
+                  <small>{trophy.hint}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="sr-section-title">Boutique du potager</h3>
+          <div className="sr-shop-row">
+            <button
+              type="button"
+              className="sr-btn small"
+              disabled={canCost === null || garden.coins < canCost}
+              aria-label={
+                canCost === null
+                  ? "Arrosoir, déjà au maximum"
+                  : `Arrosoir +1 goutte, ${canCost} pièces`
+              }
+              onClick={handleBuyCan}
+            >
+              Arrosoir +1 goutte ({canCost === null ? "au maximum" : `${canCost} pièces`})
+            </button>
+            <span className="sr-shop-level">
+              Niveau {garden.upgrades.can}/{CAN_MAX}
+            </span>
+          </div>
+
           <div className="sr-dialog-actions">
             <button type="button" className="sr-btn" onClick={() => setShowNotebook(false)}>
               Fermer

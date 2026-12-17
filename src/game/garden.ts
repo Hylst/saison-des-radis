@@ -28,6 +28,41 @@ export const START_COINS = 10;
 export const DEFAULT_SEED = 20261215;
 export const SEASON_GOAL = 30;
 
+export const CAN_MAX = 3;
+export const CAN_COSTS = [20, 40, 80];
+export type UpgradeId = "can";
+
+export interface Upgrades {
+  can: number;
+}
+
+export type TrophyId =
+  | "premiere-recolte"
+  | "jardinier"
+  | "grande-recolte"
+  | "cuisinier"
+  | "carnet-plein"
+  | "potager-plein"
+  | "collection"
+  | "saisonnier";
+
+export interface TrophyDef {
+  id: TrophyId;
+  name: string;
+  hint: string;
+}
+
+export const TROPHIES: TrophyDef[] = [
+  { id: "premiere-recolte", name: "Première récolte", hint: "Récolter un premier légume." },
+  { id: "jardinier", name: "Jardinier", hint: "Récolter dix légumes." },
+  { id: "grande-recolte", name: "Grande récolte", hint: "Atteindre trente récoltes." },
+  { id: "cuisinier", name: "Cuisinier", hint: "Préparer trois recettes." },
+  { id: "carnet-plein", name: "Carnet plein", hint: "Préparer les cinq recettes." },
+  { id: "potager-plein", name: "Potager au complet", hint: "Ouvrir les huit parcelles." },
+  { id: "collection", name: "Collection", hint: "Récolter les six légumes." },
+  { id: "saisonnier", name: "Saisonnier", hint: "Atteindre le trentième jour." },
+];
+
 export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier";
 
 export interface RecipeDef {
@@ -61,6 +96,7 @@ export interface GardenState {
   weather: Weather;
   plots: (Plot | null)[];
   unlockedPlots: number;
+  upgrades: Upgrades;
   harvests: Harvests;
   totalHarvested: number;
   recipes: RecipeId[];
@@ -95,6 +131,7 @@ export function createGarden(seed = DEFAULT_SEED): GardenState {
     weather: "soleil",
     plots: Array.from({ length: MAX_PLOTS }, () => null),
     unlockedPlots: BASE_PLOTS,
+    upgrades: { can: 0 },
     harvests: emptyHarvests(),
     totalHarvested: 0,
     recipes: [],
@@ -122,6 +159,50 @@ export function weatherForDay(day: number, seed: number): Weather {
 
 export function isCropUnlocked(cropId: CropId, totalHarvested: number): boolean {
   return totalHarvested >= CROPS[cropId].unlockAt;
+}
+
+export function waterCapacity(state: GardenState): number {
+  return WATER_PER_DAY + state.upgrades.can;
+}
+
+export function buyUpgrade(state: GardenState, id: UpgradeId): ActionResult {
+  const level = state.upgrades.can;
+  if (id !== "can") return { state, ok: false, message: "Amélioration inconnue." };
+  if (level >= CAN_MAX) return { state, ok: false, message: "L'arrosoir est déjà au maximum." };
+  const cost = CAN_COSTS[level];
+  if (state.coins < cost) {
+    return { state, ok: false, message: `Il manque ${cost - state.coins} pièce(s) pour améliorer l'arrosoir.` };
+  }
+  const next = cloneGarden(state);
+  next.coins -= cost;
+  next.upgrades = { ...next.upgrades, can: level + 1 };
+  next.waterLeft += 1;
+  return { state: next, ok: true, message: `Arrosoir amélioré : ${waterCapacity(next)} gouttes par jour.` };
+}
+
+function trophyEarned(state: GardenState, id: TrophyId): boolean {
+  switch (id) {
+    case "premiere-recolte":
+      return state.totalHarvested >= 1;
+    case "jardinier":
+      return state.totalHarvested >= 10;
+    case "grande-recolte":
+      return goalReached(state);
+    case "cuisinier":
+      return state.recipes.length >= 3;
+    case "carnet-plein":
+      return state.recipes.length >= RECIPES.length;
+    case "potager-plein":
+      return state.unlockedPlots >= MAX_PLOTS;
+    case "collection":
+      return CROP_ORDER.every((crop) => state.harvests[crop] > 0);
+    case "saisonnier":
+      return state.day >= 30;
+  }
+}
+
+export function trophyList(state: GardenState): (TrophyDef & { earned: boolean })[] {
+  return TROPHIES.map((trophy) => ({ ...trophy, earned: trophyEarned(state, trophy.id) }));
 }
 
 export function goalReached(state: GardenState): boolean {
@@ -154,6 +235,7 @@ export function cloneGarden(state: GardenState): GardenState {
   return {
     ...state,
     plots: state.plots.map((plot) => (plot ? { ...plot } : null)),
+    upgrades: { ...state.upgrades },
     harvests: { ...state.harvests },
     recipes: [...state.recipes],
   };
@@ -293,7 +375,7 @@ export function sleepDay(state: GardenState): ActionResult {
     plot.watered = false;
   }
   next.day += 1;
-  next.waterLeft = WATER_PER_DAY;
+  next.waterLeft = waterCapacity(next);
   next.weather = weatherForDay(next.day, next.seed);
   if (next.weather === "pluie") {
     for (const plot of next.plots) {

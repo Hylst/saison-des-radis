@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 - 2026-12-17
+
+- Correction : une recette déjà préparée rend désormais la parcelle qu'elle promet, même si la sauvegarde date d'avant ce gain.
+- Huit trophées à gagner au fil de la saison, affichés dans le carnet avec leur progression.
+- Boutique du potager : l'arrosoir s'améliore jusqu'à trois fois, chaque niveau ajoute une goutte par jour.
+- Menu illustré d'une image de potager générée en local, nuages animés, papillons dans le potager au soleil.
+- Musique enrichie d'accords et de pépiements, ambiance sonore de pluie synthétisée.
+
 ## 1.6.0 - 2026-12-17
 
 - La version du jeu s'affiche sur l'écran d'accueil.

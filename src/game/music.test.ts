@@ -21,4 +21,13 @@ describe("musique du potager", () => {
       expect(note.bass !== undefined).toBe(step % 4 === 0);
     }
   });
+
+  it("pose un accord par mesure et un pepiement regulier", () => {
+    expect(noteAt(0).chord).toHaveLength(3);
+    expect(noteAt(8).chord).toHaveLength(3);
+    expect(noteAt(1).chord).toBeUndefined();
+    expect(noteAt(5).bird).toBe(true);
+    expect(noteAt(13).bird).toBe(true);
+    expect(noteAt(1).bird).toBeFalsy();
+  });
 });

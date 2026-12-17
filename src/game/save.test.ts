@@ -68,6 +68,13 @@ describe("sauvegarde de La Saison des Radis", () => {
     expect(normalizeSave({ version: 2, garden: { unlockedPlots: -3 } }).garden.unlockedPlots).toBe(BASE_PLOTS);
   });
 
+  it("rend les parcelles gagnees par une recette deja preparee", () => {
+    const save = normalizeSave({ version: 2, garden: { unlockedPlots: 6, recipes: ["soupe", "panier"] } });
+    expect(save.garden.unlockedPlots).toBe(MAX_PLOTS);
+    const partial = normalizeSave({ version: 2, garden: { unlockedPlots: 6, recipes: ["soupe"] } });
+    expect(partial.garden.unlockedPlots).toBe(BASE_PLOTS + 1);
+  });
+
   it("borne les valeurs absurdes sans casser la saison", () => {
     const save = normalizeSave({
       version: 1,

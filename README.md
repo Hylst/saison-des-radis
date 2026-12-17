@@ -39,6 +39,13 @@ conservés localement dans une sauvegarde versionnée tolérante aux données
 abîmées. Les saisons enregistrées par la version 1 sont reprises telles
 quelles. Une saison neuve repart de zéro sans toucher au réglage du son.
 
+## Trophées et boutique
+
+Le carnet liste huit trophées (première récolte, jardinier, Grande récolte,
+collection des six légumes, recettes, parcelles, trentième jour) et une
+boutique : l'arrosoir s'améliore jusqu'à trois niveaux, une goutte par jour
+en plus, pour 20, 40 puis 80 pièces.
+
 ## Musique et animations
 
 Une musique d'ambiance douce est synthétisée en Web Audio (boucle pentatonique

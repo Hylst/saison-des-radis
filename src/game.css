@@ -81,6 +81,163 @@ button {
   max-width: 720px;
 }
 
+.sr-menu-art {
+  position: relative;
+  width: min(420px, 92%);
+  height: 128px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 2px solid rgba(84, 52, 24, 0.22);
+  box-shadow: 0 8px 20px rgba(83, 50, 22, 0.18);
+}
+
+.sr-clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sr-cloud {
+  position: absolute;
+  left: -220px;
+  width: 150px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  animation: sr-cloud-drift 46s linear infinite;
+}
+
+.sr-cloud::before,
+.sr-cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.sr-cloud::before {
+  width: 64px;
+  height: 64px;
+  left: 22px;
+  top: -28px;
+}
+
+.sr-cloud::after {
+  width: 46px;
+  height: 46px;
+  right: 24px;
+  top: -18px;
+}
+
+.sr-cloud.one {
+  top: 12%;
+}
+
+.sr-cloud.two {
+  top: 26%;
+  width: 190px;
+  height: 54px;
+  animation-duration: 64s;
+  animation-delay: -24s;
+  opacity: 0.8;
+}
+
+@keyframes sr-cloud-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100vw + 440px));
+  }
+}
+
+.sr-butterflies {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sr-butterfly {
+  position: absolute;
+  width: 18px;
+  height: 12px;
+}
+
+.sr-butterfly::before,
+.sr-butterfly::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 12px;
+  border-radius: 60% 60% 45% 45%;
+  background: rgba(255, 209, 92, 0.9);
+  animation: sr-flap 0.45s ease-in-out infinite alternate;
+}
+
+.sr-butterfly::before {
+  left: 0;
+  transform-origin: right center;
+}
+
+.sr-butterfly::after {
+  left: 9px;
+  transform-origin: left center;
+}
+
+.sr-butterfly.one {
+  top: 30%;
+  left: 12%;
+  animation: sr-fly-one 19s ease-in-out infinite;
+}
+
+.sr-butterfly.two {
+  top: 48%;
+  right: 16%;
+  animation: sr-fly-two 24s ease-in-out infinite;
+}
+
+@keyframes sr-flap {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.45);
+  }
+}
+
+@keyframes sr-fly-one {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(60px, -34px);
+  }
+  50% {
+    transform: translate(130px, 12px);
+  }
+  75% {
+    transform: translate(40px, 44px);
+  }
+}
+
+@keyframes sr-fly-two {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-80px, 26px);
+  }
+  60% {
+    transform: translate(-140px, -30px);
+  }
+}
+
 .sr-kicker {
   margin: 0 0 4px;
   font-size: 12px;
@@ -333,6 +490,85 @@ button {
   font-size: 11px;
   line-height: 18px;
   font-weight: 800;
+}
+
+.sr-section-title {
+  margin: 6px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  color: #402a14;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sr-section-title span {
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a4c26;
+}
+
+.sr-trophies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sr-trophy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(93, 60, 27, 0.18);
+  background: #fdf9ee;
+  opacity: 0.6;
+}
+
+.sr-trophy[data-earned="true"] {
+  opacity: 1;
+  border-color: rgba(208, 154, 43, 0.55);
+  background: #fff6d9;
+}
+
+.sr-trophy-mark {
+  font-size: 16px;
+  line-height: 1;
+  color: #d09a2b;
+}
+
+.sr-trophy-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sr-trophy-text b {
+  font-size: 12px;
+  color: #3a2917;
+}
+
+.sr-trophy-text small {
+  font-size: 10.5px;
+  color: #6a4c26;
+}
+
+.sr-shop-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sr-shop-level {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a4c26;
 }
 
 /* ---------- potager ---------- */

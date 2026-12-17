@@ -7,13 +7,20 @@ export class PotagerAudio {
   private musicTimer: number | null = null;
   private musicStep = 0;
   private musicDesired = false;
+  private weather: "soleil" | "pluie" = "soleil";
+  private rainSource: AudioBufferSourceNode | null = null;
   enabled = true;
 
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(enabled ? 0.4 : 0, this.ctx.currentTime, 0.03);
-    if (!enabled) this.pauseMusic();
-    else if (this.musicDesired) this.resumeMusic();
+    if (!enabled) {
+      this.pauseMusic();
+      this.stopRain();
+    } else {
+      if (this.musicDesired) this.resumeMusic();
+      this.updateRain();
+    }
   }
 
   /** Demarre la boucle d'ambiance ; sans effet si le son est coupe ou deja lancee. */
@@ -34,6 +41,11 @@ export class PotagerAudio {
       this.musicStep += 1;
       this.tone(note.freq, note.duration, "sine", note.velocity);
       if (note.bass !== undefined) this.tone(note.bass, 1.8, "triangle", 0.028);
+      for (const freq of note.chord ?? []) this.tone(freq, 2.2, "sine", 0.016);
+      if (note.bird) {
+        this.tone(1568, 0.06, "sine", 0.02);
+        this.tone(2093, 0.05, "sine", 0.016, 0.09);
+      }
     };
     tick();
     this.musicTimer = window.setInterval(tick, MUSIC_INTERVAL_MS);
@@ -43,6 +55,48 @@ export class PotagerAudio {
     if (this.musicTimer === null) return;
     window.clearInterval(this.musicTimer);
     this.musicTimer = null;
+  }
+
+  /** Ambiance de pluie : bruit doux filtre, sans ressource externe. */
+  setWeather(weather: "soleil" | "pluie") {
+    this.weather = weather;
+    this.updateRain();
+  }
+
+  private updateRain() {
+    if (this.weather !== "pluie" || !this.enabled) {
+      this.stopRain();
+      return;
+    }
+    if (this.rainSource) return;
+    const ctx = this.ensure();
+    if (!ctx || !this.master) return;
+    const length = Math.floor(ctx.sampleRate * 2);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 900;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.012;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.master);
+    source.start();
+    this.rainSource = source;
+  }
+
+  private stopRain() {
+    try {
+      this.rainSource?.stop();
+    } catch {
+      /* deja arrete */
+    }
+    this.rainSource = null;
   }
 
   private ensure(): AudioContext | null {
@@ -121,6 +175,7 @@ export class PotagerAudio {
 
   dispose() {
     this.stopMusic();
+    this.stopRain();
     try {
       void this.ctx?.close();
     } catch {

@@ -1,9 +1,11 @@
 import {
   BASE_PLOTS,
+  CAN_MAX,
   CROPS,
   CROP_ORDER,
   DEFAULT_SEED,
   MAX_PLOTS,
+  RECIPES,
   START_COINS,
   WATER_PER_DAY,
   createGarden,
@@ -62,17 +64,26 @@ function normalizeGarden(raw: unknown): GardenState {
   const seed = positiveInt(data.seed, DEFAULT_SEED, 2_000_000_000) || DEFAULT_SEED;
   const day = Math.max(1, positiveInt(data.day, 1));
   const weather: Weather = data.weather === "pluie" ? "pluie" : data.weather === "soleil" ? "soleil" : weatherForDay(day, seed);
-  const unlockedPlots = Math.min(MAX_PLOTS, Math.max(BASE_PLOTS, positiveInt(data.unlockedPlots, BASE_PLOTS)));
   const recipes: RecipeId[] = Array.isArray(data.recipes)
     ? [...new Set(data.recipes.filter(isRecipeId))]
     : [];
+  const upgradesRaw = data.upgrades && typeof data.upgrades === "object" ? (data.upgrades as Record<string, unknown>) : {};
+  const upgrades = { can: Math.min(CAN_MAX, positiveInt(upgradesRaw.can, 0)) };
+  const capacity = WATER_PER_DAY + upgrades.can;
+  // Une recette deja preparee doit avoir rendu sa parcelle, meme si la sauvegarde precede ce gain.
+  const recipePlots = recipes.filter((id) => RECIPES.find((recipe) => recipe.id === id)?.plot).length;
+  const unlockedPlots = Math.min(
+    MAX_PLOTS,
+    Math.max(BASE_PLOTS, positiveInt(data.unlockedPlots, BASE_PLOTS), BASE_PLOTS + recipePlots),
+  );
   return {
     day,
     coins: positiveInt(data.coins, START_COINS),
-    waterLeft: Math.min(WATER_PER_DAY, positiveInt(data.waterLeft, WATER_PER_DAY)),
+    waterLeft: Math.min(capacity, positiveInt(data.waterLeft, capacity)),
     weather,
     plots,
     unlockedPlots,
+    upgrades,
     harvests: normalizeHarvests(data.harvests),
     totalHarvested: positiveInt(data.totalHarvested, 0),
     recipes,

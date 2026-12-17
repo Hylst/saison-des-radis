@@ -8,7 +8,9 @@ import {
   RECIPES,
   SEASON_GOAL,
   START_COINS,
+  TROPHIES,
   WATER_PER_DAY,
+  buyUpgrade,
   cookRecipe,
   createGarden,
   goalReached,
@@ -21,7 +23,9 @@ import {
   plantAt,
   recipeProgress,
   sleepDay,
+  trophyList,
   waterAt,
+  waterCapacity,
   weatherForDay,
 } from "./garden";
 
@@ -238,6 +242,43 @@ describe("potager de La Saison des Radis", () => {
     const finished = { ...createGarden(), totalHarvested: SEASON_GOAL };
     expect(goalReached(finished)).toBe(true);
     expect(objectiveText(finished)).toBe("Grande récolte atteinte : le potager est à vous.");
+  });
+
+  it("gagne les trophees au fil de la saison", () => {
+    expect(TROPHIES).toHaveLength(8);
+    const fresh = trophyList(createGarden());
+    expect(fresh.every((trophy) => !trophy.earned)).toBe(true);
+    const oneHarvest = { ...createGarden(), totalHarvested: 1 };
+    expect(trophyList(oneHarvest).find((trophy) => trophy.id === "premiere-recolte")?.earned).toBe(true);
+    const complete = {
+      ...createGarden(),
+      totalHarvested: SEASON_GOAL,
+      day: 31,
+      unlockedPlots: MAX_PLOTS,
+      recipes: RECIPES.map((recipe) => recipe.id),
+      harvests: { radis: 1, laitue: 1, carotte: 1, tomate: 1, courge: 1, poireau: 1 },
+    };
+    expect(trophyList(complete).every((trophy) => trophy.earned)).toBe(true);
+    const missingLeek = { ...complete, harvests: { ...complete.harvests, poireau: 0 } };
+    expect(trophyList(missingLeek).find((trophy) => trophy.id === "collection")?.earned).toBe(false);
+  });
+
+  it("achete des gouttes d arrosoir supplementaires", () => {
+    let garden = createGarden();
+    expect(waterCapacity(garden)).toBe(WATER_PER_DAY);
+    expect(buyUpgrade({ ...garden, coins: 5 }, "can").ok).toBe(false);
+    garden = { ...garden, coins: 100 };
+    const bought = buyUpgrade(garden, "can");
+    expect(bought.ok).toBe(true);
+    expect(waterCapacity(bought.state)).toBe(WATER_PER_DAY + 1);
+    expect(bought.state.coins).toBe(80);
+    garden = sleepDay(bought.state).state;
+    expect(garden.waterLeft).toBe(WATER_PER_DAY + 1);
+    let maxed = { ...bought.state, coins: 1000 };
+    maxed = buyUpgrade(maxed, "can").state;
+    maxed = buyUpgrade(maxed, "can").state;
+    expect(maxed.upgrades.can).toBe(3);
+    expect(buyUpgrade(maxed, "can").ok).toBe(false);
   });
 
   it("debloque la carotte apres deux recoltes", () => {

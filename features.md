@@ -49,6 +49,14 @@
 - [x] Cinq illustrations de recettes generees en local
 - [x] Animations discretes du potager, coupees en mouvement reduit
 
+## Version 1.7.0
+
+- [x] Parcelles d'une recette deja preparee rendues a la reprise
+- [x] Huit trophees affiches dans le carnet
+- [x] Boutique du potager, arrosoir ameliore jusqu'a trois niveaux
+- [x] Illustration de menu generee en local, nuages et papillons animes
+- [x] Musique avec accords et pepiements, pluie sonore synthetisee
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer
