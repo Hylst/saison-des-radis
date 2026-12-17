@@ -39,6 +39,14 @@ conservés localement dans une sauvegarde versionnée tolérante aux données
 abîmées. Les saisons enregistrées par la version 1 sont reprises telles
 quelles. Une saison neuve repart de zéro sans toucher au réglage du son.
 
+## Musique et animations
+
+Une musique d'ambiance douce est synthétisée en Web Audio (boucle pentatonique
+avec basse) et suit le bouton son. Les légumes se balancent doucement, une
+parcelle prête respire, et le badge du carnet pulse ; toutes ces animations
+sont désactivées avec `prefers-reduced-motion`. La version du jeu est affichée
+sur l'écran d'accueil.
+
 ## Commandes
 
 ```bash

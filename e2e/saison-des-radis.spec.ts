@@ -40,6 +40,7 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   const tracker = await trackErrors(page);
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "La Saison des Radis" })).toBeVisible();
+  await expect(page.getByTestId("game-version")).toHaveText(/^Version \d+\.\d+\.\d+$/);
   await expect(page.getByText("Geoffroy Streit (Hylst)")).toBeVisible();
   await expect(page.getByText("Graphismes générés par IA")).toBeVisible();
   await page.getByRole("button", { name: "Commencer la saison" }).click();
@@ -61,6 +62,8 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await expect(page.getByRole("status")).toContainText("l'arrosoir est rempli");
   await expect(plot).toHaveAttribute("data-growth", "1");
   await expect(plot).toHaveAttribute("data-stage", "sprout");
+  const sway = await plot.locator(".sr-crop-icon").evaluate((element) => getComputedStyle(element).animationName);
+  expect(sway).toBe("sr-sway");
   await plot.click();
   await page.getByRole("button", { name: "Dormir" }).click();
   await expect(plot).toHaveAttribute("data-ready", "true");
@@ -134,6 +137,14 @@ test("mouvement reduit : aucune transition", async ({ browser }) => {
     .getByRole("button", { name: "Commencer la saison" })
     .evaluate((element) => getComputedStyle(element).transitionDuration);
   expect(duration).toBe("0s");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  await page.locator('button[data-plot-index="0"]').click();
+  await page.locator('button[data-plot-index="0"]').click();
+  await page.getByRole("button", { name: "Dormir" }).click();
+  const sway = await page
+    .locator('button[data-plot-index="0"] .sr-crop-icon')
+    .evaluate((element) => getComputedStyle(element).animationName);
+  expect(sway).toBe("none");
   await context.close();
 });
 
@@ -158,6 +169,15 @@ test("carnet : preparer la salade apres les recoltes", async ({ page }) => {
   await carnetBtn.click();
   const salade = page.locator('[data-recipe="salade"]');
   await expect(salade).toHaveAttribute("data-ready", "true");
+  const illustration = salade.locator("img");
+  await expect(illustration).toHaveAttribute("src", /images\/recettes\/salade\.webp$/);
+  await expect
+    .poll(() =>
+      illustration.evaluate(
+        (element) => (element as HTMLImageElement).complete && (element as HTMLImageElement).naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
   await salade.getByRole("button").click();
   await expect(salade).toHaveAttribute("data-done", "true");
   await expect(page.getByTestId("coins")).toHaveText("27");

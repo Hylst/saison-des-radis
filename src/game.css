@@ -275,13 +275,29 @@ button {
 
 .sr-recipe-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
   gap: 8px;
   font-size: 14px;
 }
 
-.sr-recipe-head span {
+.sr-recipe-img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(93, 60, 27, 0.18);
+  background: #fff7e6;
+  object-fit: cover;
+}
+
+.sr-recipe-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sr-recipe-title span {
   font-size: 12px;
   font-weight: 700;
   color: #6a4c26;
@@ -625,6 +641,99 @@ button {
   background: #5b8a3f;
   transform: rotate(45deg);
   transform-origin: top;
+}
+
+.sr-plot .sr-crop-icon {
+  transform-origin: 50% 92%;
+  animation: sr-sway 4.5s ease-in-out infinite alternate;
+}
+
+.sr-plot.ready .sr-crop-icon {
+  animation: sr-ready-pop 1.8s ease-in-out infinite;
+}
+
+@keyframes sr-sway {
+  from {
+    transform: rotate(-1.8deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes sr-ready-pop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.04);
+  }
+}
+
+.sr-drop {
+  animation: sr-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes sr-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.sr-badge {
+  animation: sr-badge-pop 1.6s ease-in-out infinite;
+}
+
+@keyframes sr-badge-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.sr-night-moon {
+  animation: sr-moon-float 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes sr-moon-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+.sr-menu .sr-sun {
+  animation: sr-glow 7s ease-in-out infinite alternate;
+}
+
+@keyframes sr-glow {
+  from {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.sr-version {
+  position: relative;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6a4b25;
 }
 
 .sr-seeds {

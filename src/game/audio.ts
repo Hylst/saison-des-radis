@@ -1,12 +1,48 @@
 /** Sons doux du potager, synthetises en Web Audio. */
+import { MUSIC_INTERVAL_MS, noteAt } from "./music";
+
 export class PotagerAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private musicTimer: number | null = null;
+  private musicStep = 0;
+  private musicDesired = false;
   enabled = true;
 
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(enabled ? 0.4 : 0, this.ctx.currentTime, 0.03);
+    if (!enabled) this.pauseMusic();
+    else if (this.musicDesired) this.resumeMusic();
+  }
+
+  /** Demarre la boucle d'ambiance ; sans effet si le son est coupe ou deja lancee. */
+  startMusic() {
+    this.musicDesired = true;
+    this.resumeMusic();
+  }
+
+  stopMusic() {
+    this.musicDesired = false;
+    this.pauseMusic();
+  }
+
+  private resumeMusic() {
+    if (!this.enabled || this.musicTimer !== null) return;
+    const tick = () => {
+      const note = noteAt(this.musicStep);
+      this.musicStep += 1;
+      this.tone(note.freq, note.duration, "sine", note.velocity);
+      if (note.bass !== undefined) this.tone(note.bass, 1.8, "triangle", 0.028);
+    };
+    tick();
+    this.musicTimer = window.setInterval(tick, MUSIC_INTERVAL_MS);
+  }
+
+  private pauseMusic() {
+    if (this.musicTimer === null) return;
+    window.clearInterval(this.musicTimer);
+    this.musicTimer = null;
   }
 
   private ensure(): AudioContext | null {
@@ -84,6 +120,7 @@ export class PotagerAudio {
   }
 
   dispose() {
+    this.stopMusic();
     try {
       void this.ctx?.close();
     } catch {

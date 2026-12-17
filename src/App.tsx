@@ -23,6 +23,7 @@ import {
   type RecipeId,
 } from "./game/garden";
 import { defaultSave, loadSave, normalizeSave, persistSave, type SaveData } from "./game/save";
+import { GAME_VERSION } from "./game/version";
 import "./game.css";
 
 type Screen = "menu" | "playing";
@@ -109,12 +110,14 @@ export default function App() {
     setMessage("Jour 1 au potager. Choisissez une graine et plantez.");
     setScreen("playing");
     audioRef.current?.click();
+    audioRef.current?.startMusic();
   };
 
   const continueSeason = () => {
     setMessage(garden.weather === "pluie" ? "Il pleut, le potager est arrosé." : "Bonjour au potager.");
     setScreen("playing");
     audioRef.current?.click();
+    audioRef.current?.startMusic();
   };
 
   const goMenu = () => {
@@ -279,6 +282,9 @@ export default function App() {
             {soundLabel}
           </button>
         </section>
+        <p className="sr-version" data-testid="game-version">
+          Version {GAME_VERSION}
+        </p>
         <footer className="sr-credit">
           Créé par Geoffroy Streit (Hylst), avec l'aide d'une IA. Graphismes générés par IA.
         </footer>
@@ -454,10 +460,20 @@ export default function App() {
                   data-done={progress.done}
                 >
                   <div className="sr-recipe-head">
-                    <b>{recipe.name}</b>
-                    <span>
-                      {recipe.coins} pièces{recipe.plot ? " + 1 parcelle" : ""}
-                    </span>
+                    <img
+                      className="sr-recipe-img"
+                      src={`${import.meta.env.BASE_URL}images/recettes/${recipe.id}.webp`}
+                      alt=""
+                      width={48}
+                      height={48}
+                      loading="lazy"
+                    />
+                    <div className="sr-recipe-title">
+                      <b>{recipe.name}</b>
+                      <span>
+                        {recipe.coins} pièces{recipe.plot ? " + 1 parcelle" : ""}
+                      </span>
+                    </div>
                   </div>
                   <p className="sr-recipe-needs">
                     {progress.parts.map((part) => `${CROPS[part.crop].name} ${part.have}/${part.need}`).join(" · ")}

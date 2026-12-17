@@ -42,6 +42,13 @@
 - [x] Sons de cuisine et d'erreur en Web Audio
 - [x] Capture et image Open Graph regenerees
 
+## Version 1.6.0
+
+- [x] Version affichee sur l'ecran d'accueil
+- [x] Musique d'ambiance synthetisee en Web Audio, coupee par le bouton son
+- [x] Cinq illustrations de recettes generees en local
+- [x] Animations discretes du potager, coupees en mouvement reduit
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

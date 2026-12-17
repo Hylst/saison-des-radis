@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 - 2026-12-17
+
+- La version du jeu s'affiche sur l'écran d'accueil.
+- Musique d'ambiance synthétisée en Web Audio, douce boucle pentatonique avec basse, coupée par le bouton son.
+- Cinq illustrations de recettes générées en local et servies avec le jeu.
+- Animations discrètes : légumes qui se balancent, parcelle prête qui respire, goutte d'eau, badge du carnet, lune de la nuit, soleil du menu, toutes coupées en mouvement réduit.
+
 ## 1.5.0 - 2026-12-17
 
 - Tests etendus : navigation clavier de la modale, 390 x 844, sauvegarde abimee et reprise d'une sauvegarde v1.
