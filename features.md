@@ -13,6 +13,14 @@
 - [x] Tests Vitest des règles et de la sauvegarde, tests Playwright et CI
 - [x] Crédits visibles et mention des graphismes générés par IA
 
+## Version 1.1.0
+
+- [x] Confirmation accessible avant de repartir sur une nouvelle saison (focus, Échap, focus rendu)
+- [x] Résumé de la nuit après Dormir : pousses, météo et arrosoir rempli
+- [x] Météo du lendemain annoncée avant de dormir
+- [x] Bilan des récoltes par légume dans le potager
+- [x] Transitions désactivées avec prefers-reduced-motion
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

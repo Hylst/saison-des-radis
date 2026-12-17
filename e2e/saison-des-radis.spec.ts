@@ -22,6 +22,7 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await expect(page.getByText("Graphismes générés par IA")).toBeVisible();
   await page.getByRole("button", { name: "Commencer la saison" }).click();
   const plot = page.locator('button[data-plot-index="0"]');
+  await expect(page.locator(".sr-tomorrow")).toHaveText("Demain : Soleil");
   await plot.click();
   await expect(plot).toHaveAttribute("data-crop", "radis");
   await expect(plot).toHaveAttribute("data-watered", "false");
@@ -30,6 +31,8 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await expect(page.getByTestId("water-left")).toHaveText("2/3");
   await page.getByRole("button", { name: "Dormir" }).click();
   await expect(page.locator(".sr-title p")).toContainText("Jour 2");
+  await expect(page.getByRole("status")).toContainText("1 légume a poussé");
+  await expect(page.getByRole("status")).toContainText("l'arrosoir est rempli");
   await expect(plot).toHaveAttribute("data-growth", "1");
   await plot.click();
   await page.getByRole("button", { name: "Dormir" }).click();
@@ -38,6 +41,7 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await expect(plot).toHaveAttribute("data-crop", "");
   await expect(page.getByTestId("coins")).toHaveText("13");
   await expect(page.getByTestId("harvest-count")).toHaveText("1");
+  await expect(page.locator('[data-harvest="radis"]')).toContainText("1");
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("button", { name: "Continuer la saison" })).toBeVisible();
   await page.reload();
@@ -62,10 +66,47 @@ test("graines verrouillees, son et nouvelle saison", async ({ page }) => {
   await expect(page.locator('button[data-plot-index="1"]')).toHaveAttribute("data-crop", "laitue");
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "Nouvelle saison" }).click();
+  await page.getByRole("button", { name: "Repartir de zéro" }).click();
   await expect(page.getByTestId("coins")).toHaveText("10");
   await expect(page.locator('button[data-plot-index="1"]')).toHaveAttribute("data-crop", "");
   expect(tracker.errors).toEqual([]);
   expect(tracker.external).toEqual([]);
+});
+
+test("nouvelle saison demande confirmation, Echap annule", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  await page.locator('button[data-plot-index="0"]').click();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Nouvelle saison" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Nouvelle saison ?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("effacée");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Nouvelle saison" })).toBeFocused();
+  await page.getByRole("button", { name: "Nouvelle saison" }).click();
+  await page.getByRole("button", { name: "Garder ma saison" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "Continuer la saison" })).toBeVisible();
+  await page.getByRole("button", { name: "Nouvelle saison" }).click();
+  await page.getByRole("button", { name: "Repartir de zéro" }).click();
+  await expect(page.getByTestId("coins")).toHaveText("10");
+  await expect(page.locator('button[data-plot-index="0"]')).toHaveAttribute("data-crop", "");
+});
+
+test("mouvement reduit : aucune transition", async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: test.info().project.use.baseURL,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await page.goto("./");
+  const duration = await page
+    .getByRole("button", { name: "Commencer la saison" })
+    .evaluate((element) => getComputedStyle(element).transitionDuration);
+  expect(duration).toBe("0s");
+  await context.close();
 });
 
 test("mobile 320 x 568 : pas de debordement horizontal", async ({ browser }) => {

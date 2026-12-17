@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CropIcon } from "./components/CropIcon";
 import { PotagerAudio } from "./game/audio";
 import {
@@ -13,6 +13,7 @@ import {
   plantAt,
   sleepDay,
   waterAt,
+  weatherForDay,
   type CropId,
   type GardenState,
 } from "./game/garden";
@@ -56,6 +57,10 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [selectedSeed, setSelectedSeed] = useState<CropId>("radis");
   const [message, setMessage] = useState("");
+  const [askingNewSeason, setAskingNewSeason] = useState(false);
+  const newSeasonBtnRef = useRef<HTMLButtonElement | null>(null);
+  const keepBtnRef = useRef<HTMLButtonElement | null>(null);
+  const restartBtnRef = useRef<HTMLButtonElement | null>(null);
   const audioRef = useRef<PotagerAudio | null>(null);
 
   if (!audioRef.current) audioRef.current = new PotagerAudio();
@@ -108,6 +113,39 @@ export default function App() {
   const goMenu = () => {
     audioRef.current?.click();
     setScreen("menu");
+  };
+
+  const closeNewSeason = useCallback(() => {
+    setAskingNewSeason(false);
+    requestAnimationFrame(() => newSeasonBtnRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (askingNewSeason) keepBtnRef.current?.focus();
+  }, [askingNewSeason]);
+
+  const handleDialogKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      closeNewSeason();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const first = keepBtnRef.current;
+    const last = restartBtnRef.current;
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  const restartSeason = () => {
+    setAskingNewSeason(false);
+    startFresh();
   };
 
   const handleSelectSeed = (cropId: CropId) => {
@@ -183,7 +221,12 @@ export default function App() {
               <button type="button" className="sr-btn primary" onClick={continueSeason}>
                 Continuer la saison
               </button>
-              <button type="button" className="sr-btn" onClick={startFresh}>
+              <button
+                type="button"
+                className="sr-btn"
+                ref={newSeasonBtnRef}
+                onClick={() => setAskingNewSeason(true)}
+              >
                 Nouvelle saison
               </button>
             </>
@@ -193,6 +236,32 @@ export default function App() {
             </button>
           )}
         </div>
+        {askingNewSeason && (
+          <div className="sr-dialog-backdrop">
+            <div
+              className="sr-dialog"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="sr-confirm-title"
+              aria-describedby="sr-confirm-desc"
+              onKeyDown={handleDialogKeyDown}
+            >
+              <h2 id="sr-confirm-title">Nouvelle saison ?</h2>
+              <p id="sr-confirm-desc">
+                La saison en cours sera effacée : jour {garden.day}, {garden.totalHarvested} récolte
+                {garden.totalHarvested > 1 ? "s" : ""}, {garden.coins} pièces.
+              </p>
+              <div className="sr-dialog-actions">
+                <button type="button" className="sr-btn primary" ref={keepBtnRef} onClick={closeNewSeason}>
+                  Garder ma saison
+                </button>
+                <button type="button" className="sr-btn" ref={restartBtnRef} onClick={restartSeason}>
+                  Repartir de zéro
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         {hasSaveProgress && (
           <p className="sr-menu-summary">
             Jour {garden.day}, {garden.totalHarvested} récolte{garden.totalHarvested > 1 ? "s" : ""}, {garden.coins} pièces
@@ -239,6 +308,20 @@ export default function App() {
           Récoltes <b data-testid="harvest-count">{garden.totalHarvested}</b>
         </span>
       </div>
+
+      {garden.totalHarvested > 0 && (
+        <section className="sr-harvests" aria-label="Récoltes par légume">
+          {CROP_ORDER.filter((id) => garden.harvests[id] > 0).map((id) => (
+            <span key={id} className="sr-harvest" data-harvest={id}>
+              {CROPS[id].name} <b>{garden.harvests[id]}</b>
+            </span>
+          ))}
+        </section>
+      )}
+
+      <p className="sr-tomorrow">
+        Demain : {weatherForDay(garden.day + 1, garden.seed) === "pluie" ? "Pluie" : "Soleil"}
+      </p>
 
       <p className="sr-objective">
         {nextLock

@@ -126,6 +126,30 @@ describe("potager de La Saison des Radis", () => {
     expect(slept.plots[2]).toBeNull();
   });
 
+  it("resume la nuit : pousses, meteo et arrosoir rempli", () => {
+    const garden = createGarden();
+    const twoGrowing = {
+      ...garden,
+      plots: garden.plots.map((_, index) =>
+        index < 2 ? { crop: "radis" as const, growth: 0, watered: true } : null,
+      ),
+    };
+    const sunNight = sleepDay(twoGrowing);
+    expect(sunNight.message).toBe("Jour 2 : 2 légumes ont poussé, grand soleil, l'arrosoir est rempli.");
+
+    let rainDay = 3;
+    while (weatherForDay(rainDay, DEFAULT_SEED) !== "pluie" && rainDay < 40) rainDay += 1;
+    const oneGrowing = {
+      ...garden,
+      day: rainDay - 1,
+      plots: [{ crop: "laitue" as const, growth: 0, watered: true }, null, null, null, null, null],
+    };
+    const rainNight = sleepDay(oneGrowing);
+    expect(rainNight.message).toBe(`Jour ${rainDay} : 1 légume a poussé, la pluie arrose le potager, l'arrosoir est rempli.`);
+
+    expect(sleepDay(garden).message).toBe("Jour 2 : grand soleil, l'arrosoir est rempli.");
+  });
+
   it("debloque la carotte apres deux recoltes", () => {
     let garden = createGarden();
     for (let harvestCount = 0; harvestCount < 2; harvestCount += 1) {

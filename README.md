@@ -10,7 +10,10 @@ Six parcelles, un arrosoir de trois gouttes par jour et cinq légumes à
 cultiver. Choisissez une graine, touchez une parcelle vide pour semer, puis
 touchez-la à nouveau pour arroser. Le bouton Dormir passe au jour suivant :
 les légumes arrosés poussent d'un cran, l'arrosoir se remplit et la pluie
-arrose tout le potager. Quand un légume est prêt, touchez sa parcelle pour
+arrose tout le potager. Le résumé de la nuit et la météo du lendemain
+s'affichent avant et après le passage du jour. Une nouvelle saison demande
+confirmation, et le bilan des récoltes par légume reste visible dans le
+potager. Quand un légume est prêt, touchez sa parcelle pour
 le récolter et encaisser ses pièces.
 
 - **Radis** : 2 jours, 1 pièce, rapporte 4 pièces.

@@ -185,11 +185,13 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
 
 export function sleepDay(state: GardenState): ActionResult {
   const next = cloneGarden(state);
+  let grown = 0;
   for (let i = 0; i < next.plots.length; i += 1) {
     const plot = next.plots[i];
     if (!plot) continue;
     if (plot.watered && plot.growth < CROPS[plot.crop].days) {
       plot.growth = Math.min(CROPS[plot.crop].days, plot.growth + 1);
+      grown += 1;
     }
     plot.watered = false;
   }
@@ -201,10 +203,11 @@ export function sleepDay(state: GardenState): ActionResult {
       if (plot) plot.watered = true;
     }
   }
-  const weatherText = next.weather === "pluie" ? "la pluie arrose le potager" : "grand soleil, pensez à l'arrosoir";
+  const grownText = grown === 0 ? "" : grown === 1 ? "1 légume a poussé, " : `${grown} légumes ont poussé, `;
+  const weatherText = next.weather === "pluie" ? "la pluie arrose le potager" : "grand soleil";
   return {
     state: next,
     ok: true,
-    message: `Jour ${next.day} : ${weatherText}.`,
+    message: `Jour ${next.day} : ${grownText}${weatherText}, l'arrosoir est rempli.`,
   };
 }
