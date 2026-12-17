@@ -217,6 +217,77 @@ test("pluie : ambiance animee, coupee en mouvement reduit", async ({ browser }) 
   expect(await animationOf("reduce")).toBe("none");
 });
 
+test("clavier : le carnet garde le focus et se ferme par Echap", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  const carnetBtn = page.getByRole("button", { name: "Carnet" });
+  await carnetBtn.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Carnet de recettes" })).toBeVisible();
+  const inside = async () =>
+    page.evaluate(() => {
+      const dialog = document.querySelector(".sr-dialog");
+      return Boolean(dialog && document.activeElement && dialog.contains(document.activeElement));
+    });
+  for (let press = 0; press < 10; press += 1) {
+    await page.keyboard.press(press % 2 === 0 ? "Tab" : "Shift+Tab");
+    expect(await inside()).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Carnet de recettes" })).toBeHidden();
+  await expect(carnetBtn).toBeFocused();
+});
+
+test("sauvegarde abimee : le jeu repart proprement", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("saison-des-radis-v1", "{oups"));
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  await expect(page.getByTestId("coins")).toHaveText("10");
+});
+
+test("une sauvegarde v1 est reprise telle quelle", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("saison-des-radis-v1", JSON.stringify({
+      version: 1,
+      soundEnabled: false,
+      garden: {
+        day: 4,
+        coins: 25,
+        waterLeft: 2,
+        weather: "soleil",
+        seed: 20261215,
+        plots: [null, null, null, null, null, { crop: "radis", growth: 1, watered: false }],
+        harvests: { radis: 1 },
+        totalHarvested: 1,
+      },
+    }));
+  });
+  await page.goto("./");
+  await expect(page.getByText("Jour 4, 1 récolte, 25 pièces")).toBeVisible();
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.getByTestId("coins")).toHaveText("25");
+  await expect(page.locator('button[data-plot-index="5"]')).toHaveAttribute("data-crop", "radis");
+});
+
+test("mobile 390 x 844 : pas de debordement horizontal", async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: test.info().project.use.baseURL,
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).tap();
+  const layout = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    inner: window.innerWidth,
+  }));
+  expect(layout.scroll).toBeLessThanOrEqual(layout.inner + 1);
+  await context.close();
+});
+
 test("mobile 320 x 568 : pas de debordement horizontal", async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: test.info().project.use.baseURL,

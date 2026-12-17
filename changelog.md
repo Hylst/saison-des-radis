@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 - 2026-12-17
+
+- Tests etendus : navigation clavier de la modale, 390 x 844, sauvegarde abimee et reprise d'une sauvegarde v1.
+- Sans changement de gameplay ni de visuel : le build reste identique a la 1.4.0.
+
 ## 1.4.0 - 2026-12-17
 
 - Trois stades lisibles par parcelle : graine, jeune pousse, légume prêt.
