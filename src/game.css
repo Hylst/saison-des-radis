@@ -1152,11 +1152,67 @@ button {
 
 .sr-animal {
   position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
-.sr-animal.chat {
+.sr-animal[data-animal="chat"] {
   right: 5%;
   bottom: 7%;
+}
+
+.sr-animal[data-animal="oiseau"] {
+  left: 11%;
+  top: 21%;
+}
+
+.sr-animal[data-animal="escargot"] {
+  left: 5%;
+  bottom: 9%;
+}
+
+.sr-animal:focus-visible {
+  outline: 2px solid #3f7a33;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.sr-animal-body {
+  position: absolute;
+  pointer-events: none;
+}
+
+.sr-animal-heart {
+  position: absolute;
+  top: -16px;
+  right: -2px;
+  font-size: 15px;
+  color: #cc5f4d;
+  animation: sr-heart-pop 1.6s ease forwards;
+}
+
+@keyframes sr-heart-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.1);
+  }
+}
+
+.sr-animal-body.chat {
+  left: -5px;
+  bottom: 2px;
   width: 54px;
   height: 32px;
   border-radius: 50% 50% 46% 46%;
@@ -1165,7 +1221,7 @@ button {
   animation: sr-cat-breathe 4.6s ease-in-out infinite;
 }
 
-.sr-animal.chat::before {
+.sr-animal-body.chat::before {
   content: "";
   position: absolute;
   left: -12px;
@@ -1176,7 +1232,7 @@ button {
   background: #d69a5c;
 }
 
-.sr-animal.chat::after {
+.sr-animal-body.chat::after {
   content: "";
   position: absolute;
   right: -18px;
@@ -1198,9 +1254,9 @@ button {
   }
 }
 
-.sr-animal.oiseau {
-  left: 12%;
-  top: 22%;
+.sr-animal-body.oiseau {
+  left: 4px;
+  top: 15px;
   width: 16px;
   height: 10px;
   border-radius: 50% 50% 40% 40%;
@@ -1208,7 +1264,7 @@ button {
   animation: sr-bird-hop 7s ease-in-out infinite;
 }
 
-.sr-animal.oiseau::before {
+.sr-animal-body.oiseau::before {
   content: "";
   position: absolute;
   left: -3px;
@@ -1219,7 +1275,7 @@ button {
   background: #6a80a4;
 }
 
-.sr-animal.oiseau::after {
+.sr-animal-body.oiseau::after {
   content: "";
   position: absolute;
   right: -4px;
@@ -1260,9 +1316,9 @@ button {
   }
 }
 
-.sr-animal.escargot {
-  left: 6%;
-  bottom: 10%;
+.sr-animal-body.escargot {
+  left: 5px;
+  bottom: 8px;
   width: 34px;
   height: 16px;
   border-radius: 999px;
@@ -1270,7 +1326,7 @@ button {
   animation: sr-snail-slide 9s ease-in-out infinite;
 }
 
-.sr-animal.escargot::before {
+.sr-animal-body.escargot::before {
   content: "";
   position: absolute;
   left: 6px;
@@ -1281,7 +1337,7 @@ button {
   background: conic-gradient(#a0714a 0 25%, #c99a6d 25% 50%, #a0714a 50% 75%, #c99a6d 75% 100%);
 }
 
-.sr-animal.escargot::after {
+.sr-animal-body.escargot::after {
   content: "";
   position: absolute;
   left: -6px;
@@ -1399,6 +1455,42 @@ button {
   100% {
     transform: translate(-18px, 110vh);
   }
+}
+
+.sr-journal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sr-journal li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fdf9ee;
+  border: 1px solid rgba(93, 60, 27, 0.14);
+  font-size: 12px;
+  color: #5a4022;
+}
+
+.sr-journal li b {
+  color: #3a2917;
+}
+
+.sr-journal-empty {
+  margin: 0;
+  font-size: 12px;
+  color: #6a4c26;
+}
+
+.sr-btn[aria-pressed="true"] {
+  background: #e8f2d8;
+  border-color: rgba(86, 132, 60, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

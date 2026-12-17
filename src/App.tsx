@@ -7,6 +7,7 @@ import {
   CAN_MAX,
   CROPS,
   CROP_ORDER,
+  JOURNAL_MAX,
   RECIPES,
   SEASON_NAMES,
   TROPHIES,
@@ -28,6 +29,7 @@ import {
   waterAt,
   waterCapacity,
   weatherForDay,
+  type AnimalId,
   type CropId,
   type GardenState,
   type QuestId,
@@ -68,6 +70,18 @@ function plotLabel(plot: GardenState["plots"][number], index: number, cropId?: C
   return `Parcelle ${index + 1}, ${crop.name}, pousse ${plot.growth} sur ${crop.days}${plot.watered ? ", arrosé" : ", à arroser"}`;
 }
 
+const ANIMAL_LABELS: Record<AnimalId, string> = {
+  chat: "Caresser le chat",
+  oiseau: "Siffler avec l'oiseau",
+  escargot: "Saluer l'escargot",
+};
+
+const ANIMAL_REPLIES: Record<AnimalId, string> = {
+  chat: "Le chat ronronne et s'étire.",
+  oiseau: "L'oiseau gazouille un merci.",
+  escargot: "L'escargot rentre dans sa coquille.",
+};
+
 export default function App() {
   const [save, setSave] = useState<SaveData>(() => loadSave());
   const saveRef = useRef(save);
@@ -77,6 +91,7 @@ export default function App() {
   const [askingNewSeason, setAskingNewSeason] = useState(false);
   const [showNotebook, setShowNotebook] = useState(false);
   const [night, setNight] = useState<number | null>(null);
+  const [animalMood, setAnimalMood] = useState<Partial<Record<AnimalId, boolean>>>({});
   const newSeasonBtnRef = useRef<HTMLButtonElement | null>(null);
   const keepBtnRef = useRef<HTMLButtonElement | null>(null);
   const notebookBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -115,8 +130,18 @@ export default function App() {
     audioRef.current?.click();
   };
 
+  const toggleRelaxed = () => {
+    const next = normalizeSave({ ...saveRef.current, relaxed: !saveRef.current.relaxed });
+    applySave(next);
+    audioRef.current?.click();
+  };
+
   const startFresh = () => {
-    applySave({ ...defaultSave(), soundEnabled: saveRef.current.soundEnabled });
+    applySave({
+      ...defaultSave(),
+      soundEnabled: saveRef.current.soundEnabled,
+      relaxed: saveRef.current.relaxed,
+    });
     setSelectedSeed("radis");
     setMessage("Jour 1 au potager. Choisissez une graine et plantez.");
     setScreen("playing");
@@ -180,6 +205,12 @@ export default function App() {
     } else {
       audioRef.current?.error();
     }
+  };
+
+  const handleAnimal = (animal: AnimalId) => {
+    setMessage(ANIMAL_REPLIES[animal]);
+    setAnimalMood((mood) => ({ ...mood, [animal]: true }));
+    audioRef.current?.click();
   };
 
   const handleSelectSeed = (cropId: CropId) => {
@@ -334,6 +365,15 @@ export default function App() {
           <button type="button" className="sr-btn small" onClick={toggleSound}>
             {soundLabel}
           </button>
+          <button
+            type="button"
+            className="sr-btn small"
+            aria-pressed={save.relaxed}
+            title="Masque l'objectif et les quêtes du jour"
+            onClick={toggleRelaxed}
+          >
+            Mode détente
+          </button>
         </section>
         <p className="sr-version" data-testid="game-version">
           Version {GAME_VERSION}
@@ -354,9 +394,24 @@ export default function App() {
         </div>
       )}
       {animals.length > 0 && (
-        <div className="sr-animals" aria-hidden>
+        <div className="sr-animals">
           {animals.map((animal) => (
-            <span key={animal} className={`sr-animal ${animal}`} data-animal={animal} />
+            <button
+              key={animal}
+              type="button"
+              className="sr-animal"
+              data-animal={animal}
+              data-mood={animalMood[animal] ? "heureux" : "calme"}
+              aria-label={ANIMAL_LABELS[animal]}
+              onClick={() => handleAnimal(animal)}
+            >
+              <span className={`sr-animal-body ${animal}`} aria-hidden />
+              {animalMood[animal] && (
+                <span className="sr-animal-heart" aria-hidden>
+                  ♥
+                </span>
+              )}
+            </button>
           ))}
         </div>
       )}
@@ -417,37 +472,41 @@ export default function App() {
         {weatherForDay(garden.day + 1, garden.seed) === "pluie" ? "Pluie" : "Soleil"}
       </p>
 
-      <p className="sr-objective">{objectiveText(garden)}</p>
+      {!save.relaxed && (
+        <>
+          <p className="sr-objective">{objectiveText(garden)}</p>
 
-      <section className="sr-quests" aria-label="Quêtes du jour">
-        {questList(garden).map((quest) => (
-          <div
-            key={quest.id}
-            className="sr-quest"
-            data-quest={quest.id}
-            data-done={quest.done}
-            data-claimed={quest.claimed}
-          >
-            <span className="sr-quest-text">{quest.label}</span>
-            <span className="sr-quest-count">
-              {quest.count}/{quest.target}
-            </span>
-            <button
-              type="button"
-              className="sr-btn tiny"
-              disabled={!quest.done || quest.claimed}
-              aria-label={
-                quest.claimed
-                  ? `${quest.label}, quête réclamée`
-                  : `${quest.label}, réclamer ${quest.reward} pièces`
-              }
-              onClick={() => handleClaim(quest.id)}
-            >
-              {quest.claimed ? "Reçue" : `+${quest.reward}`}
-            </button>
-          </div>
-        ))}
-      </section>
+          <section className="sr-quests" aria-label="Quêtes du jour">
+            {questList(garden).map((quest) => (
+              <div
+                key={quest.id}
+                className="sr-quest"
+                data-quest={quest.id}
+                data-done={quest.done}
+                data-claimed={quest.claimed}
+              >
+                <span className="sr-quest-text">{quest.label}</span>
+                <span className="sr-quest-count">
+                  {quest.count}/{quest.target}
+                </span>
+                <button
+                  type="button"
+                  className="sr-btn tiny"
+                  disabled={!quest.done || quest.claimed}
+                  aria-label={
+                    quest.claimed
+                      ? `${quest.label}, quête réclamée`
+                      : `${quest.label}, réclamer ${quest.reward} pièces`
+                  }
+                  onClick={() => handleClaim(quest.id)}
+                >
+                  {quest.claimed ? "Reçue" : `+${quest.reward}`}
+                </button>
+              </div>
+            ))}
+          </section>
+        </>
+      )}
 
       <section className={`sr-plots${garden.unlockedPlots > 6 ? " wide" : ""}`} aria-label="Parcelles du potager">
         {garden.plots.slice(0, garden.unlockedPlots).map((plot, index) => {
@@ -602,6 +661,26 @@ export default function App() {
               );
             })}
           </ul>
+
+          <h3 className="sr-section-title">
+            Journal de saison <span>{garden.journal.length}/{JOURNAL_MAX}</span>
+          </h3>
+          {garden.journal.length === 0 ? (
+            <p className="sr-journal-empty">Le journal s'écrit après chaque nuit.</p>
+          ) : (
+            <ul className="sr-journal">
+              {[...garden.journal].reverse().slice(0, 8).map((entry) => (
+                <li key={entry.day} data-journal={entry.day}>
+                  <b>Jour {entry.day}</b>
+                  <span>
+                    {entry.weather === "pluie" ? "Pluie" : "Soleil"} · {entry.grown} pousse
+                    {entry.grown > 1 ? "s" : ""} · {entry.harvested} récolte
+                    {entry.harvested > 1 ? "s" : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <h3 className="sr-section-title">
             Trophées <span>{earnedTrophies}/{TROPHIES.length}</span>

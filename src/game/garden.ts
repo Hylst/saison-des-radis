@@ -1,4 +1,12 @@
-export type CropId = "radis" | "laitue" | "carotte" | "tomate" | "courge" | "poireau";
+export type CropId =
+  | "radis"
+  | "laitue"
+  | "carotte"
+  | "tomate"
+  | "courge"
+  | "poireau"
+  | "concombre"
+  | "aubergine";
 export type Weather = "soleil" | "pluie";
 export type Season = "printemps" | "ete" | "automne" | "hiver";
 export type AnimalId = "chat" | "oiseau" | "escargot";
@@ -22,7 +30,16 @@ export interface CropDef {
   unlockAt: number;
 }
 
-export const CROP_ORDER: CropId[] = ["radis", "laitue", "carotte", "tomate", "courge", "poireau"];
+export const CROP_ORDER: CropId[] = [
+  "radis",
+  "laitue",
+  "carotte",
+  "tomate",
+  "courge",
+  "poireau",
+  "concombre",
+  "aubergine",
+];
 
 export const CROPS: Record<CropId, CropDef> = {
   radis: { id: "radis", name: "Radis", days: 2, seedCost: 1, sellPrice: 4, unlockAt: 0 },
@@ -31,6 +48,8 @@ export const CROPS: Record<CropId, CropDef> = {
   tomate: { id: "tomate", name: "Tomate", days: 5, seedCost: 4, sellPrice: 16, unlockAt: 4 },
   courge: { id: "courge", name: "Courge", days: 6, seedCost: 6, sellPrice: 24, unlockAt: 6 },
   poireau: { id: "poireau", name: "Poireau", days: 7, seedCost: 8, sellPrice: 32, unlockAt: 10 },
+  concombre: { id: "concombre", name: "Concombre", days: 3, seedCost: 3, sellPrice: 9, unlockAt: 5 },
+  aubergine: { id: "aubergine", name: "Aubergine", days: 6, seedCost: 7, sellPrice: 26, unlockAt: 8 },
 };
 
 export const BASE_PLOTS = 6;
@@ -71,11 +90,11 @@ export const TROPHIES: TrophyDef[] = [
   { id: "cuisinier", name: "Cuisinier", hint: "Préparer trois recettes." },
   { id: "carnet-plein", name: "Carnet plein", hint: "Préparer les cinq recettes." },
   { id: "potager-plein", name: "Potager au complet", hint: "Ouvrir les huit parcelles." },
-  { id: "collection", name: "Collection", hint: "Récolter les six légumes." },
+  { id: "collection", name: "Collection", hint: "Récolter les huit légumes." },
   { id: "saisonnier", name: "Saisonnier", hint: "Atteindre le trentième jour." },
 ];
 
-export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier";export interface RecipeDef {
+export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier" | "gaspacho" | "moussaka";export interface RecipeDef {
   id: RecipeId;
   name: string;
   needs: Partial<Record<CropId, number>>;
@@ -89,6 +108,8 @@ export const RECIPES: RecipeDef[] = [
   { id: "ratatouille", name: "Ratatouille d'été", needs: { tomate: 2, courge: 1 }, coins: 22 },
   { id: "tarte", name: "Tarte à la courge", needs: { courge: 3, tomate: 1 }, coins: 30 },
   { id: "panier", name: "Panier garni", needs: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 }, coins: 40, plot: true },
+  { id: "gaspacho", name: "Gaspacho du potager", needs: { concombre: 2, tomate: 1 }, coins: 18 },
+  { id: "moussaka", name: "Moussaka verte", needs: { aubergine: 2, courge: 1, tomate: 1 }, coins: 34 },
 ];
 
 export interface Plot {
@@ -134,6 +155,16 @@ export function isQuestId(value: unknown): value is QuestId {
 
 export type Harvests = Record<CropId, number>;
 
+/** Une ligne du journal : le bilan d'une journée terminée. */
+export interface DayEntry {
+  day: number;
+  weather: Weather;
+  grown: number;
+  harvested: number;
+}
+
+export const JOURNAL_MAX = 30;
+
 export interface GardenState {
   day: number;
   coins: number;
@@ -146,6 +177,7 @@ export interface GardenState {
   totalHarvested: number;
   recipes: RecipeId[];
   today: Today;
+  journal: DayEntry[];
   seed: number;
 }
 
@@ -166,7 +198,7 @@ export function isRecipeId(value: unknown): value is RecipeId {
 }
 
 function emptyHarvests(): Harvests {
-  return { radis: 0, laitue: 0, carotte: 0, tomate: 0, courge: 0, poireau: 0 };
+  return Object.fromEntries(CROP_ORDER.map((id) => [id, 0])) as Harvests;
 }
 
 export function createGarden(seed = DEFAULT_SEED): GardenState {
@@ -182,6 +214,7 @@ export function createGarden(seed = DEFAULT_SEED): GardenState {
     totalHarvested: 0,
     recipes: [],
     today: emptyToday(),
+    journal: [],
     seed,
   };
 }
@@ -293,6 +326,7 @@ export function cloneGarden(state: GardenState): GardenState {
     harvests: { ...state.harvests },
     recipes: [...state.recipes],
     today: { ...state.today, claimed: [...state.today.claimed] },
+    journal: state.journal.map((entry) => ({ ...entry })),
   };
 }
 
@@ -435,6 +469,10 @@ export function sleepDay(state: GardenState): ActionResult {
   }
   next.day += 1;
   next.today = emptyToday();
+  next.journal = [
+    ...next.journal,
+    { day: state.day, weather: state.weather, grown, harvested: state.today.harvested },
+  ].slice(-JOURNAL_MAX);
   next.waterLeft = waterCapacity(next);
   next.weather = weatherForDay(next.day, next.seed);
   if (next.weather === "pluie") {

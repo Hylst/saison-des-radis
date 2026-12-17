@@ -84,6 +84,27 @@ describe("sauvegarde de La Saison des Radis", () => {
     expect(normalizeSave({ version: 2, garden: {} }).garden.today).toEqual(emptyToday());
   });
 
+  it("normalise le journal de saison et le mode detente", () => {
+    const save = normalizeSave({
+      version: 2,
+      relaxed: "oui",
+      garden: {
+        journal: [
+          { day: 2, weather: "pluie", grown: 1, harvested: 3 },
+          { day: "x" },
+          { day: 1, weather: "neige", grown: -2 },
+        ],
+      },
+    });
+    expect(save.relaxed).toBe(false);
+    expect(save.garden.journal).toEqual([
+      { day: 2, weather: "pluie", grown: 1, harvested: 3 },
+      { day: 1, weather: "soleil", grown: 0, harvested: 0 },
+    ]);
+    expect(normalizeSave({ version: 2, relaxed: true, garden: {} }).relaxed).toBe(true);
+    expect(normalizeSave({ version: 2, garden: {} }).garden.journal).toEqual([]);
+  });
+
   it("borne les valeurs absurdes sans casser la saison", () => {
     const save = normalizeSave({
       version: 1,

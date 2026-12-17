@@ -74,6 +74,32 @@ export function CropIcon({ crop, scale = 1, ready = false }: CropIconProps) {
             <path d="M47 14 C49 26 50 38 50 48" stroke="#3f7a33" strokeWidth="1.6" fill="none" opacity="0.6" />
           </>
         )}
+        {crop === "concombre" && (
+          <>
+            <path d="M62 22 C72 15 82 19 84 27 C74 31 67 29 62 26 Z" fill="#4f8a3d" />
+            <path d="M36 32 C52 26 68 36 72 52 C76 70 66 84 52 85 C38 86 28 74 29 58 C30 46 32 36 36 32 Z" fill="#5f9c47" />
+            <path d="M40 38 C50 34 60 40 63 52 C66 64 60 76 50 78 C40 80 34 70 34 58 C34 48 36 41 40 38 Z" fill="#8cc162" opacity="0.75" />
+            <g fill="#3f7a33" opacity="0.7">
+              <circle cx="38" cy="46" r="1.8" />
+              <circle cx="35" cy="58" r="1.8" />
+              <circle cx="38" cy="70" r="1.8" />
+              <circle cx="62" cy="44" r="1.8" />
+              <circle cx="67" cy="58" r="1.8" />
+              <circle cx="63" cy="72" r="1.8" />
+            </g>
+            <path d="M44 34 C40 26 44 18 52 14" stroke="#4f8a3d" strokeWidth="3" fill="none" strokeLinecap="round" />
+          </>
+        )}
+        {crop === "aubergine" && (
+          <>
+            <path d="M50 30 C48 18 54 10 62 8 C64 16 60 26 54 32 Z" fill="#4f8a3d" />
+            <path d="M56 30 C62 24 72 24 78 30 C72 38 62 38 56 34 Z" fill="#6ba94f" />
+            <path d="M38 44 C28 56 32 74 44 82 C56 90 70 84 74 70 C78 56 70 42 58 38 C50 35 43 38 38 44 Z" fill="#6d3f8f" />
+            <path d="M42 50 C36 60 38 72 46 78 C52 82 60 80 64 74 C56 76 48 70 45 62 C43 56 42 53 42 50 Z" fill="#a678c4" opacity="0.7" />
+            <path d="M40 40 C46 36 54 36 58 40 C54 44 46 44 40 44 Z" fill="#4f8a3d" />
+            <ellipse cx="46" cy="54" rx="5" ry="3.4" fill="#ffffff" opacity="0.3" />
+          </>
+        )}
       </g>
       {ready && (
         <g fill="#fff3b0">

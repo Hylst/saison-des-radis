@@ -4,6 +4,7 @@ import {
   CROPS,
   CROP_ORDER,
   DEFAULT_SEED,
+  JOURNAL_MAX,
   MAX_PLOTS,
   RECIPES,
   START_COINS,
@@ -14,6 +15,7 @@ import {
   isRecipeId,
   weatherForDay,
   type CropId,
+  type DayEntry,
   type GardenState,
   type Harvests,
   type Plot,
@@ -29,13 +31,14 @@ export const SAVE_KEY = "saison-des-radis-v1";
 export interface SaveData {
   version: 2;
   soundEnabled: boolean;
+  relaxed: boolean;
   garden: GardenState;
 }
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 export function defaultSave(): SaveData {
-  return { version: 2, soundEnabled: true, garden: createGarden() };
+  return { version: 2, soundEnabled: true, relaxed: false, garden: createGarden() };
 }
 
 function positiveInt(value: unknown, fallback: number, max = 1_000_000): number {
@@ -67,6 +70,24 @@ function normalizeToday(raw: unknown): Today {
     cooked: positiveInt(data.cooked, 0),
     claimed,
   };
+}
+
+function normalizeJournal(raw: unknown): DayEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const entries: DayEntry[] = [];
+  for (const item of raw.slice(-JOURNAL_MAX)) {
+    if (!item || typeof item !== "object") continue;
+    const data = item as Record<string, unknown>;
+    const day = positiveInt(data.day, 0);
+    if (day < 1) continue;
+    entries.push({
+      day,
+      weather: data.weather === "pluie" ? "pluie" : "soleil",
+      grown: positiveInt(data.grown, 0),
+      harvested: positiveInt(data.harvested, 0),
+    });
+  }
+  return entries;
 }
 
 function normalizeGarden(raw: unknown): GardenState {
@@ -102,6 +123,7 @@ function normalizeGarden(raw: unknown): GardenState {
     totalHarvested: positiveInt(data.totalHarvested, 0),
     recipes,
     today: normalizeToday(data.today),
+    journal: normalizeJournal(data.journal),
     seed,
   };
 }
@@ -114,6 +136,7 @@ export function normalizeSave(raw: unknown): SaveData {
   return {
     version: 2,
     soundEnabled: typeof data.soundEnabled === "boolean" ? data.soundEnabled : true,
+    relaxed: typeof data.relaxed === "boolean" ? data.relaxed : false,
     garden: normalizeGarden(data.garden),
   };
 }

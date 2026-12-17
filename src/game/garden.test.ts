@@ -239,7 +239,7 @@ describe("potager de La Saison des Radis", () => {
       loop = sleepDay(loop).state;
     }
     expect(isReady(loop.plots[0]!)).toBe(true);
-    expect(CROP_ORDER).toHaveLength(6);
+    expect(CROP_ORDER).toHaveLength(8);
   });
 
   it("decrit l objectif : prochaine graine, grande recolte, saison accomplie", () => {
@@ -264,7 +264,7 @@ describe("potager de La Saison des Radis", () => {
       day: 31,
       unlockedPlots: MAX_PLOTS,
       recipes: RECIPES.map((recipe) => recipe.id),
-      harvests: { radis: 1, laitue: 1, carotte: 1, tomate: 1, courge: 1, poireau: 1 },
+      harvests: { radis: 1, laitue: 1, carotte: 1, tomate: 1, courge: 1, poireau: 1, concombre: 1, aubergine: 1 },
     };
     expect(trophyList(complete).every((trophy) => trophy.earned)).toBe(true);
     const missingLeek = { ...complete, harvests: { ...complete.harvests, poireau: 0 } };
@@ -304,7 +304,7 @@ describe("potager de La Saison des Radis", () => {
     expect(garden.totalHarvested).toBe(2);
     expect(isCropUnlocked("carotte", garden.totalHarvested)).toBe(true);
     expect(isCropUnlocked("tomate", garden.totalHarvested)).toBe(false);
-    expect(CROP_ORDER).toHaveLength(6);
+    expect(CROP_ORDER).toHaveLength(8);
     expect(plantAt(garden, 0, "carotte").ok).toBe(true);
   });
 
@@ -379,5 +379,45 @@ describe("potager de La Saison des Radis", () => {
     };
     expect(gardenAnimals(ready)).toEqual(["oiseau"]);
     expect(gardenAnimals({ ...ready, day: 5, weather: "pluie" })).toEqual(["chat", "oiseau", "escargot"]);
+  });
+
+  it("debloque le concombre et l aubergine et cuisine leurs recettes", () => {
+    expect(CROP_ORDER).toHaveLength(8);
+    expect(isCropUnlocked("concombre", 4)).toBe(false);
+    expect(isCropUnlocked("concombre", 5)).toBe(true);
+    expect(isCropUnlocked("aubergine", 7)).toBe(false);
+    expect(isCropUnlocked("aubergine", 8)).toBe(true);
+    let garden = { ...createGarden(), coins: 50, totalHarvested: 8 };
+    garden = plantAt(garden, 0, "concombre").state;
+    expect(garden.plots[0]?.crop).toBe("concombre");
+    const gaspacho = RECIPES.find((recipe) => recipe.id === "gaspacho")!;
+    garden = { ...garden, harvests: { ...garden.harvests, concombre: 2, tomate: 1 } };
+    const cooked = cookRecipe(garden, "gaspacho");
+    expect(cooked.ok).toBe(true);
+    expect(cooked.state.coins).toBe(garden.coins + gaspacho.coins);
+    const moussakaGarden = { ...cooked.state, harvests: { ...cooked.state.harvests, aubergine: 2, courge: 1, tomate: 1 } };
+    expect(cookRecipe(moussakaGarden, "moussaka").ok).toBe(true);
+  });
+
+  it("ecrit le journal de chaque nuit et le borne a trente jours", () => {
+    let garden = createGarden();
+    garden = plantAt(garden, 0, "radis").state;
+    garden = waterAt(garden, 0).state;
+    garden = sleepDay(garden).state;
+    expect(garden.journal).toHaveLength(1);
+    expect(garden.journal[0]).toEqual({ day: 1, weather: "soleil", grown: 1, harvested: 0 });
+    garden = {
+      ...garden,
+      plots: garden.plots.map((_, index) =>
+        index === 0 ? { crop: "radis" as const, growth: CROPS.radis.days, watered: false } : null,
+      ),
+    };
+    garden = harvestAt(garden, 0).state;
+    garden = sleepDay(garden).state;
+    expect(garden.journal).toHaveLength(2);
+    expect(garden.journal[1]).toMatchObject({ day: 2, harvested: 1 });
+    for (let night = 0; night < 30; night += 1) garden = sleepDay(garden).state;
+    expect(garden.journal).toHaveLength(30);
+    expect(garden.journal[29]?.day).toBe(32);
   });
 });

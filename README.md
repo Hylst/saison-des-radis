@@ -54,6 +54,13 @@ quêtes du jour (récolter, arroser, planter, cuisiner) récompensées en pièce
 Le potager s'anime aussi : un chat s'installe après quelques jours, un oiseau
 veille sur les récoltes prêtes et un escargot sort sous la pluie.
 
+## Journal, animaux et mode détente
+
+Chaque nuit s'inscrit dans le journal du carnet (météo, pousses, récoltes),
+gardé sur trente jours. Les animaux du potager se laissent approcher : caresser
+le chat, siffler avec l'oiseau, saluer l'escargot. Le mode détente, mémorisé avec
+la sauvegarde, masque l'objectif et les quêtes du jour pour jouer sans pression.
+
 ## Musique et animations
 
 Une musique d'ambiance douce est synthétisée en Web Audio (boucle pentatonique

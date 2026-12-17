@@ -64,6 +64,14 @@
 - [x] Animaux decoratifs : chat, oiseau, escargot
 - [x] Feuilles d'automne et flocons d'hiver animes
 
+## Version 1.9.0
+
+- [x] Concombre et aubergine, deux nouveaux legumes avec leurs icones
+- [x] Gaspacho du potager et moussaka verte, illustres en local
+- [x] Journal de saison, trente nuits gardees
+- [x] Animaux interactifs : chat, oiseau, escargot
+- [x] Mode detente sans objectif ni quetes, memorise
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

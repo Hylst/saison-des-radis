@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0 - 2026-12-18
+
+- Deux nouveaux légumes : le concombre (après 5 récoltes) et l'aubergine (après 8 récoltes), avec leurs icônes dessinées.
+- Deux nouvelles recettes : gaspacho du potager et moussaka verte, illustrées en local.
+- Journal de saison : chaque nuit s'inscrit dans le carnet, météo, pousses et récoltes du jour, gardé sur trente jours.
+- Animaux interactifs : caresser le chat, siffler avec l'oiseau, saluer l'escargot.
+- Mode détente : masque l'objectif et les quêtes du jour, mémorisé dans la sauvegarde.
+
 ## 1.8.0 - 2026-12-17
 
 - Quatre saisons de huit jours (printemps, été, automne, hiver) qui changent les couleurs du potager et la chance de pluie.

@@ -217,6 +217,7 @@ test("poireau debloque et objectif de grande recolte", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Continuer la saison" }).click();
   await expect(page.locator('button[data-seed="poireau"]')).toBeEnabled();
+  await expect(page.locator('button[data-seed="aubergine"]')).toBeEnabled();
   await expect(page.locator(".sr-objective")).toContainText("Grande récolte (29/30)");
 });
 
@@ -350,6 +351,67 @@ test("animaux : presents selon le jour et la meteo", async ({ page }) => {
   await expect(page.locator('[data-animal="chat"]')).toHaveCount(1);
   await expect(page.locator('[data-animal="escargot"]')).toHaveCount(1);
   await expect(page.locator('[data-animal="oiseau"]')).toHaveCount(0);
+  await page.locator('[data-animal="chat"]').click();
+  await expect(page.getByRole("status")).toContainText("ronronne");
+  await expect(page.locator('[data-animal="chat"]')).toHaveAttribute("data-mood", "heureux");
+  await expect(page.locator('[data-animal="chat"]')).toHaveAccessibleName("Caresser le chat");
+});
+
+test("journal : chaque nuit s inscrit dans le carnet", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  await page.locator('button[data-plot-index="0"]').click();
+  await page.locator('button[data-plot-index="0"]').click();
+  await page.getByRole("button", { name: "Dormir" }).click();
+  await page.getByRole("button", { name: "Carnet" }).click();
+  const entry = page.locator('[data-journal="1"]');
+  await expect(entry).toBeVisible();
+  await expect(entry).toContainText("Jour 1");
+  await expect(entry).toContainText("1 pousse");
+});
+
+test("mode detente : masque objectif et quetes, persiste", async ({ page }) => {
+  await page.goto("./");
+  const toggle = page.getByRole("button", { name: "Mode détente" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  await expect(page.locator(".sr-objective")).toHaveCount(0);
+  await expect(page.locator(".sr-quests")).toHaveCount(0);
+  await page.locator('button[data-plot-index="0"]').click();
+  await page.reload();
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator(".sr-objective")).toHaveCount(0);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Mode détente" }).click();
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator(".sr-objective")).toBeVisible();
+  await expect(page.locator(".sr-quests")).toBeVisible();
+});
+
+test("nouveaux legumes : concombre et aubergine illustres", async ({ page }) => {
+  await seedSave(page, {
+    totalHarvested: 8,
+    coins: 100,
+    plots: [
+      { crop: "concombre", growth: 3, watered: false },
+      { crop: "aubergine", growth: 6, watered: false },
+      ...Array.from({ length: 6 }, () => null),
+    ],
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  const cucumber = page.locator('button[data-plot-index="0"]');
+  await expect(cucumber).toHaveAttribute("data-crop", "concombre");
+  await expect(cucumber).toHaveAttribute("data-ready", "true");
+  expect(await cucumber.locator(".sr-crop-icon path").count()).toBeGreaterThan(0);
+  const eggplant = page.locator('button[data-plot-index="1"]');
+  await expect(eggplant).toHaveAttribute("data-crop", "aubergine");
+  expect(await eggplant.locator(".sr-crop-icon path").count()).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Carnet" }).click();
+  await expect(page.locator('[data-recipe="gaspacho"]')).toBeVisible();
+  await expect(page.locator('[data-recipe="moussaka"]')).toBeVisible();
 });
 
 test("mobile 390 x 844 : pas de debordement horizontal", async ({ browser }) => {
