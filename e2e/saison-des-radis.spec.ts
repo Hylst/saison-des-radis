@@ -47,18 +47,24 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await expect(page.locator(".sr-tomorrow")).toHaveText("Demain : Soleil");
   await plot.click();
   await expect(plot).toHaveAttribute("data-crop", "radis");
+  await expect(plot).toHaveAttribute("data-stage", "seed");
   await expect(plot).toHaveAttribute("data-watered", "false");
   await plot.click();
   await expect(plot).toHaveAttribute("data-watered", "true");
   await expect(page.getByTestId("water-left")).toHaveText("2/3");
   await page.getByRole("button", { name: "Dormir" }).click();
+  await expect(page.locator(".sr-night")).toBeVisible();
+  await page.locator(".sr-title h1").click();
+  await expect(page.locator(".sr-night")).toBeHidden();
   await expect(page.locator(".sr-title p")).toContainText("Jour 2");
   await expect(page.getByRole("status")).toContainText("1 légume a poussé");
   await expect(page.getByRole("status")).toContainText("l'arrosoir est rempli");
   await expect(plot).toHaveAttribute("data-growth", "1");
+  await expect(plot).toHaveAttribute("data-stage", "sprout");
   await plot.click();
   await page.getByRole("button", { name: "Dormir" }).click();
   await expect(plot).toHaveAttribute("data-ready", "true");
+  await expect(plot).toHaveAttribute("data-stage", "ready");
   await plot.click();
   await expect(plot).toHaveAttribute("data-crop", "");
   await expect(page.getByTestId("coins")).toHaveText("13");
@@ -189,6 +195,26 @@ test("grande recolte atteinte", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Continuer la saison" }).click();
   await expect(page.locator(".sr-objective")).toHaveText("Grande récolte atteinte : le potager est à vous.");
+});
+
+test("pluie : ambiance animee, coupee en mouvement reduit", async ({ browser }) => {
+  const animationOf = async (reducedMotion: "no-preference" | "reduce") => {
+    const context = await browser.newContext({
+      baseURL: test.info().project.use.baseURL,
+      reducedMotion,
+    });
+    const page = await context.newPage();
+    await seedSave(page, { weather: "pluie" });
+    await page.goto("./");
+    await page.getByRole("button", { name: "Continuer la saison" }).click();
+    const main = page.locator(".sr-game");
+    await expect(main).toHaveClass(/rain/);
+    const animation = await main.evaluate((element) => getComputedStyle(element).animationName);
+    await context.close();
+    return animation;
+  };
+  expect(await animationOf("no-preference")).toBe("sr-rain");
+  expect(await animationOf("reduce")).toBe("none");
 });
 
 test("mobile 320 x 568 : pas de debordement horizontal", async ({ browser }) => {

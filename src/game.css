@@ -320,6 +320,65 @@ button {
 }
 
 /* ---------- potager ---------- */
+.sr-game.rain {
+  background-image:
+    repeating-linear-gradient(115deg, rgba(79, 134, 184, 0.16) 0 2px, transparent 2px 14px),
+    radial-gradient(circle at 10% 6%, rgba(255, 244, 206, 0.9), transparent 38%),
+    linear-gradient(165deg, #e9ecf2 0%, #cfd6de 45%, #aab4c4 100%);
+  background-position: 0 0, 0 0, 0 0;
+  animation: sr-rain 5s linear infinite;
+}
+
+@keyframes sr-rain {
+  from {
+    background-position: 0 0, 0 0, 0 0;
+  }
+  to {
+    background-position: -160px 320px, 0 0, 0 0;
+  }
+}
+
+.sr-night {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #f6efd8;
+  font-size: 16px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(10, 14, 28, 0.8);
+  background: radial-gradient(circle at 50% 32%, rgba(34, 42, 68, 0.55), rgba(14, 17, 30, 0.8));
+  animation: sr-night-fade 0.9s ease forwards;
+}
+
+.sr-night-moon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fff8dc, #e8d9a0 70%, #cbb87a);
+  box-shadow: 0 0 26px rgba(255, 244, 190, 0.55);
+}
+
+@keyframes sr-night-fade {
+  from {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .sr-game {
   height: 100dvh;
   display: flex;
@@ -543,6 +602,31 @@ button {
   line-height: 1;
 }
 
+.sr-seedling {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  margin-bottom: 18px;
+  border-radius: 50% 50% 50% 0;
+  background: linear-gradient(135deg, #8ec868, #4f8a3d);
+  box-shadow: inset -3px -3px 0 rgba(47, 83, 37, 0.45), 0 2px 3px rgba(48, 26, 9, 0.3);
+  transform: rotate(-45deg);
+}
+
+.sr-seedling::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 3px;
+  height: 10px;
+  margin-left: -1px;
+  background: #5b8a3f;
+  transform: rotate(45deg);
+  transform-origin: top;
+}
+
 .sr-seeds {
   width: 100%;
   max-width: 560px;
@@ -642,6 +726,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sr-app,
   .sr-app *,
   .sr-app *::before,
   .sr-app *::after {

@@ -64,6 +64,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [askingNewSeason, setAskingNewSeason] = useState(false);
   const [showNotebook, setShowNotebook] = useState(false);
+  const [night, setNight] = useState<number | null>(null);
   const newSeasonBtnRef = useRef<HTMLButtonElement | null>(null);
   const keepBtnRef = useRef<HTMLButtonElement | null>(null);
   const notebookBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -137,9 +138,9 @@ export default function App() {
       const gainedPlot = result.state.unlockedPlots > garden.unlockedPlots;
       applyGarden(result.state);
       if (gainedPlot) audioRef.current?.unlock();
-      else audioRef.current?.harvest();
+      else audioRef.current?.cook();
     } else {
-      audioRef.current?.click();
+      audioRef.current?.error();
     }
   };
 
@@ -160,7 +161,7 @@ export default function App() {
         applyGarden(result.state);
         audioRef.current?.plant();
       } else {
-        audioRef.current?.click();
+        audioRef.current?.error();
       }
       return;
     }
@@ -180,7 +181,7 @@ export default function App() {
       applyGarden(result.state);
       audioRef.current?.water();
     } else {
-      audioRef.current?.click();
+      audioRef.current?.error();
     }
   };
 
@@ -189,7 +190,22 @@ export default function App() {
     applyGarden(result.state);
     setMessage(result.message);
     audioRef.current?.sleep();
+    setNight(result.state.day);
   };
+
+  useEffect(() => {
+    // La transition de nuit est purement decorative : n'importe quel geste la passe.
+    if (night === null) return;
+    const dismiss = () => setNight(null);
+    document.addEventListener("pointerdown", dismiss, { once: true });
+    document.addEventListener("keydown", dismiss, { once: true });
+    const timer = window.setTimeout(dismiss, 900);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", dismiss);
+      window.clearTimeout(timer);
+    };
+  }, [night]);
 
   const hasSaveProgress = hasProgress(garden);
   const readyRecipes = RECIPES.filter((recipe) => {
@@ -271,7 +287,13 @@ export default function App() {
   }
 
   return (
-    <main className="sr-app sr-game">
+    <main className={`sr-app sr-game${garden.weather === "pluie" ? " rain" : ""}`}>
+      {night !== null && (
+        <div className="sr-night" aria-hidden>
+          <span className="sr-night-moon" />
+          <span>La nuit passe... Jour {night}</span>
+        </div>
+      )}
       <header className="sr-head">
         <button type="button" className="sr-btn small" onClick={goMenu}>
           Menu
@@ -320,6 +342,7 @@ export default function App() {
         {garden.plots.slice(0, garden.unlockedPlots).map((plot, index) => {
           const ready = plot ? isReady(plot) : false;
           const crop = plot ? CROPS[plot.crop] : null;
+          const stage = !plot ? "" : ready ? "ready" : plot.growth === 0 ? "seed" : "sprout";
           const scale = plot ? (ready ? 1 : 0.52 + 0.42 * (plot.growth / CROPS[plot.crop].days)) : 1;
           return (
             <button
@@ -328,6 +351,7 @@ export default function App() {
               className={`sr-plot ${plot ? "planted" : "empty"} ${ready ? "ready" : ""} ${plot?.watered && !ready ? "watered" : ""}`}
               data-plot-index={index}
               data-crop={plot?.crop ?? ""}
+              data-stage={stage}
               data-growth={plot ? String(plot.growth) : ""}
               data-watered={plot?.watered ? "true" : "false"}
               data-ready={ready ? "true" : "false"}
@@ -337,7 +361,11 @@ export default function App() {
               <span className="sr-plot-ground" aria-hidden />
               {plot && crop ? (
                 <>
-                  <CropIcon crop={plot.crop} scale={scale} ready={ready} />
+                  {stage === "seed" ? (
+                    <span className="sr-seedling" aria-hidden />
+                  ) : (
+                    <CropIcon crop={plot.crop} scale={scale} ready={ready} />
+                  )}
                   <span className="sr-plot-label">
                     {crop.name} {ready ? "prêt !" : `${plot.growth}/${crop.days}`}
                   </span>

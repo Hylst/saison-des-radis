@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 - 2026-12-17
+
+- Trois stades lisibles par parcelle : graine, jeune pousse, légume prêt.
+- Transition de nuit discrète et non bloquante, passée au premier geste, sans animation en mouvement réduit.
+- Ambiance de pluie animée, statique en mouvement réduit.
+- Nouveaux sons de cuisine et d'erreur, sans ressource externe.
+- Capture, vignette et image Open Graph régénérées depuis le jeu.
+
 ## 1.3.0 - 2026-12-17
 
 - Sixième légume : le poireau, sept jours de pousse, débloqué après dix récoltes.

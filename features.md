@@ -34,6 +34,14 @@
 - [x] Huitieme parcelle ouverte par le panier garni
 - [x] Objectif de saison « Grande recolte » a trente recoltes
 
+## Version 1.4.0
+
+- [x] Stades de pousse lisibles : graine, jeune pousse, pret a recolter
+- [x] Transition de nuit discrete, non bloquante et passable au premier geste
+- [x] Ambiance de pluie animee, coupee en mouvement reduit
+- [x] Sons de cuisine et d'erreur en Web Audio
+- [x] Capture et image Open Graph regenerees
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

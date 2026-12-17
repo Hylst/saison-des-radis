@@ -63,6 +63,17 @@ export class PotagerAudio {
     this.tone(659, 0.16, "triangle", 0.08, 0.08);
   }
 
+  cook() {
+    this.tone(392, 0.1, "triangle", 0.07);
+    this.tone(523, 0.12, "triangle", 0.07, 0.08);
+    this.tone(784, 0.16, "sine", 0.06, 0.16);
+  }
+
+  error() {
+    this.tone(180, 0.12, "square", 0.04);
+    this.tone(140, 0.16, "square", 0.035, 0.08);
+  }
+
   sleep() {
     this.tone(392, 0.18, "sine", 0.07);
     this.tone(294, 0.22, "sine", 0.06, 0.16);
