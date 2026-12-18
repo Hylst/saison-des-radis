@@ -63,7 +63,7 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await expect(page.getByTestId("water-left")).toHaveText("2/3");
   await page.getByRole("button", { name: "Dormir" }).click();
   await expect(page.locator(".sr-night")).toBeVisible();
-  await page.locator(".sr-title h1").click();
+  await page.locator(".sr-night").click();
   await expect(page.locator(".sr-night")).toBeHidden();
   await expect(page.locator(".sr-title p")).toContainText("Jour 2");
   await expect(page.getByRole("status")).toContainText("1 légume a poussé");
@@ -91,6 +91,25 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await expect(page.getByTestId("coins")).toHaveText(String(coinsAfter));
   expect(tracker.errors).toEqual([]);
   expect(tracker.external).toEqual([]);
+});
+
+test("la nuit bloque un second clic et un appui clavier sur Dormir", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Commencer la saison" }).click();
+  const sleep = page.getByRole("button", { name: "Dormir" });
+  await sleep.click();
+  await expect(page.locator(".sr-night")).toBeVisible();
+  const box = await sleep.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect(page.locator(".sr-night")).toBeHidden();
+  await expect(page.locator(".sr-title p")).toContainText("Jour 2");
+  await sleep.click();
+  await expect(page.locator(".sr-night")).toBeVisible();
+  await expect(sleep).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".sr-night")).toBeHidden();
+  await expect(page.locator(".sr-title p")).toContainText("Jour 3");
 });
 
 test("graines verrouillees, son et nouvelle saison", async ({ page }) => {

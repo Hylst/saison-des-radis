@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.1 - 2026-12-18
+
+- Correction : la transition de nuit intercepte les clics et le clavier, et refuse un second Dormir pendant l'animation ; un double clic ne fait plus sauter un jour.
+- Métadonnées SEO et documentation alignées sur les huit légumes et les huit recettes.
+
 ## 1.14.0 - 2026-12-18
 
 - Bouton Arroser tout : arrose d'un geste les parcelles plantées assoiffées, dans la limite de l'arrosoir.

@@ -107,6 +107,7 @@ export default function App() {
   const newSeasonBtnRef = useRef<HTMLButtonElement | null>(null);
   const keepBtnRef = useRef<HTMLButtonElement | null>(null);
   const notebookBtnRef = useRef<HTMLButtonElement | null>(null);
+  const nightLockRef = useRef(false);
   const audioRef = useRef<PotagerAudio | null>(null);
 
   if (!audioRef.current) audioRef.current = new PotagerAudio();
@@ -283,6 +284,8 @@ export default function App() {
   };
 
   const handleSleep = () => {
+    if (nightLockRef.current) return;
+    nightLockRef.current = true;
     const result = sleepDay(garden);
     applyGarden(result.state);
     setMessage(result.message);
@@ -293,16 +296,23 @@ export default function App() {
   };
 
   useEffect(() => {
-    // La transition de nuit est purement decorative : n'importe quel geste la passe.
+    // La transition de nuit est purement decorative : n'importe quel geste la passe,
+    // sans laisser le geste atteindre les commandes du potager.
     if (night === null) return;
     const dismiss = () => setNight(null);
-    document.addEventListener("pointerdown", dismiss, { once: true });
-    document.addEventListener("keydown", dismiss, { once: true });
+    const dismissKey = (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === " ") event.preventDefault();
+      event.stopPropagation();
+      dismiss();
+    };
+    document.addEventListener("pointerdown", dismiss, { once: true, capture: true });
+    document.addEventListener("keydown", dismissKey, { once: true, capture: true });
     const timer = window.setTimeout(dismiss, 900);
     return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", dismiss, { capture: true });
+      document.removeEventListener("keydown", dismissKey, { capture: true });
       window.clearTimeout(timer);
+      nightLockRef.current = false;
     };
   }, [night]);
 

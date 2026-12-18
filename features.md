@@ -84,6 +84,11 @@
 - [x] Bouton Arroser tout dans la limite de l'arrosoir
 - [x] Fonction pure waterAll testée en unité et en E2E
 
+## Version 1.14.1
+
+- [x] Transition de nuit qui intercepte clic et clavier, verrou contre un double Dormir
+- [x] Métadonnées SEO et documentation alignées sur les huit légumes et huit recettes
+
 ## Version 1.13.0
 
 - [x] Huitième recette : Velouté de poireaux, illustrée localement
