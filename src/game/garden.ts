@@ -73,7 +73,7 @@ function capitalize(text: string): string {
 }
 
 /** « 1 pièce », « 6 pièces » : évite le « pièce(s) » des messages. */
-function pieces(count: number): string {
+export function pieces(count: number): string {
   return `${count} pièce${count > 1 ? "s" : ""}`;
 }
 

@@ -84,6 +84,11 @@
 - [x] Bouton Arroser tout dans la limite de l'arrosoir
 - [x] Fonction pure waterAll testée en unité et en E2E
 
+## Version 1.14.5
+
+- [x] Prix des graines accordé au singulier (« graine 1 pièce », « (1 pièce). »)
+- [x] Pièces du menu et de la confirmation de nouvelle saison accordées
+
 ## Version 1.14.4
 
 - [x] Articles et participes des recettes accordés au genre (« le panier garni », « Gaspacho du potager préparé »)

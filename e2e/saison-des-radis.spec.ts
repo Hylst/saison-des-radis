@@ -433,9 +433,9 @@ test("marche aux graines : le message de selection affiche le prix remise", asyn
   await page.getByRole("button", { name: "Continuer la saison" }).click();
   await expect(page.locator('.sr-bonus[data-event="marche"]')).toContainText("Marché aux graines");
   const laitue = page.locator('button[data-seed="laitue"]');
-  await expect(laitue).toHaveAttribute("aria-label", /graine 1 pièces/);
+  await expect(laitue).toHaveAttribute("aria-label", /graine 1 pièce,/);
   await laitue.click();
-  await expect(page.getByRole("status")).toContainText("(1 pièces)");
+  await expect(page.getByRole("status")).toContainText("(1 pièce).");
 });
 
 test("animaux : presents selon le jour et la meteo", async ({ page }) => {

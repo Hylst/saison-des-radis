@@ -30,6 +30,7 @@ import {
   isReady,
   nextLockedCrop,
   objectiveText,
+  pieces,
   plantAt,
   questList,
   recipeProgress,
@@ -377,6 +378,14 @@ describe("potager de La Saison des Radis", () => {
       expect(again.ok).toBe(false);
       expect(again.message).toBe(`${recipe.name} est déjà ${fem ? "préparée" : "préparé"}.`);
     }
+  });
+
+  it("accorde le singulier et le pluriel des pieces", () => {
+    expect(pieces(0)).toBe("0 pièce");
+    expect(pieces(1)).toBe("1 pièce");
+    expect(pieces(6)).toBe("6 pièces");
+    const market = { ...createGarden(), day: 4 };
+    expect(seedCostFor(market, "laitue")).toBe(1);
   });
 
   it("accorde le singulier et le pluriel des pieces manquantes", () => {

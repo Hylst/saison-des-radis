@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.5 - 2026-12-18
+
+- Le prix des graines au marché s'accorde : « Radis, graine 1 pièce, pousse en 2 jours », « Laitue sélectionnée : touchez une parcelle vide pour semer (1 pièce). » au lieu de « 1 pièces ».
+- Le résumé du menu et la confirmation de nouvelle saison accordent aussi les pièces (« 1 pièce »).
+- Test unitaire de `pieces` et assertion E2E mise à jour sur le marché aux graines.
+
 ## 1.14.4 - 2026-12-18
 
 - Accords des recettes au féminin et au masculin : « Il manque des ingrédients pour le panier garni », « Gaspacho du potager préparé », « Panier garni est déjà préparé », « Velouté de poireaux, déjà préparé ».

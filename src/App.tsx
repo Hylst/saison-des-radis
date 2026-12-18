@@ -24,6 +24,7 @@ import {
   isCropUnlocked,
   isReady,
   objectiveText,
+  pieces,
   plantAt,
   questList,
   recipeAgree,
@@ -235,7 +236,7 @@ export default function App() {
     setSelectedSeed(cropId);
     const crop = CROPS[cropId];
     setMessage(
-      `${crop.name} ${cropAgree(cropId, "sélectionné", "sélectionnée")} : touchez une parcelle vide pour semer (${seedCostFor(garden, cropId)} pièces).`,
+      `${crop.name} ${cropAgree(cropId, "sélectionné", "sélectionnée")} : touchez une parcelle vide pour semer (${pieces(seedCostFor(garden, cropId))}).`,
     );
     audioRef.current?.click();
   };
@@ -387,7 +388,7 @@ export default function App() {
         {askingNewSeason && (
           <Modal
             title="Nouvelle saison ?"
-            description={`La saison en cours sera effacée : jour ${garden.day}, ${garden.totalHarvested} récolte${garden.totalHarvested > 1 ? "s" : ""}, ${garden.coins} pièces.`}
+            description={`La saison en cours sera effacée : jour ${garden.day}, ${garden.totalHarvested} récolte${garden.totalHarvested > 1 ? "s" : ""}, ${pieces(garden.coins)}.`}
             tone="alertdialog"
             onClose={closeNewSeason}
             returnFocusRef={newSeasonBtnRef}
@@ -405,7 +406,7 @@ export default function App() {
         )}
         {hasSaveProgress && (
           <p className="sr-menu-summary">
-            Jour {garden.day}, {garden.totalHarvested} récolte{garden.totalHarvested > 1 ? "s" : ""}, {garden.coins} pièces
+            Jour {garden.day}, {garden.totalHarvested} récolte{garden.totalHarvested > 1 ? "s" : ""}, {pieces(garden.coins)}
           </p>
         )}
         <section className="sr-menu-meta" aria-label="Options">
@@ -617,7 +618,7 @@ export default function App() {
               data-seed={cropId}
               data-unlocked={unlocked ? "true" : "false"}
               disabled={!unlocked}
-              aria-label={unlocked ? `${crop.name}, graine ${seedCostFor(garden, cropId)} pièces, pousse en ${crop.days} jours` : `${crop.name}, ${cropAgree(cropId, "débloqué", "débloquée")} après ${crop.unlockAt} récoltes`}
+              aria-label={unlocked ? `${crop.name}, graine ${pieces(seedCostFor(garden, cropId))}, pousse en ${crop.days} jours` : `${crop.name}, ${cropAgree(cropId, "débloqué", "débloquée")} après ${crop.unlockAt} récoltes`}
               aria-pressed={selected}
               onClick={() => handleSelectSeed(cropId)}
             >
@@ -626,7 +627,7 @@ export default function App() {
               </span>
               <span className="sr-seed-text">
                 <b>{crop.name}</b>
-                <small>{unlocked ? `${seedCostFor(garden, cropId)} pièces · ${crop.days} j` : `${crop.unlockAt} récoltes`}</small>
+                <small>{unlocked ? `${pieces(seedCostFor(garden, cropId))} · ${crop.days} j` : `${crop.unlockAt} récoltes`}</small>
               </span>
             </button>
           );
