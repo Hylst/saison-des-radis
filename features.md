@@ -84,6 +84,11 @@
 - [x] Bouton Arroser tout dans la limite de l'arrosoir
 - [x] Fonction pure waterAll testée en unité et en E2E
 
+## Version 1.14.3
+
+- [x] Message de déblocage accordé au genre du légume (« Aubergine débloquée ! »)
+- [x] Pluriel des pièces manquantes sans « pièce(s) »
+
 ## Version 1.14.2
 
 - [x] Articles et participes accordés au genre de chaque légume dans l'objectif, la plantation, l'arrosage, la récolte et les libellés de parcelle

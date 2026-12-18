@@ -72,6 +72,11 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** « 1 pièce », « 6 pièces » : évite le « pièce(s) » des messages. */
+function pieces(count: number): string {
+  return `${count} pièce${count > 1 ? "s" : ""}`;
+}
+
 export const BASE_PLOTS = 6;
 export const MAX_PLOTS = 8;
 export const WATER_PER_DAY = 3;
@@ -283,7 +288,7 @@ export function buyUpgrade(state: GardenState, id: UpgradeId): ActionResult {
   if (level >= CAN_MAX) return { state, ok: false, message: "L'arrosoir est déjà au maximum." };
   const cost = CAN_COSTS[level];
   if (state.coins < cost) {
-    return { state, ok: false, message: `Il manque ${cost - state.coins} pièce(s) pour améliorer l'arrosoir.` };
+    return { state, ok: false, message: `Il manque ${pieces(cost - state.coins)} pour améliorer l'arrosoir.` };
   }
   const next = cloneGarden(state);
   next.coins -= cost;
@@ -425,7 +430,7 @@ export function plantAt(state: GardenState, index: number, cropId: CropId): Acti
   const crop = CROPS[cropId];
   const seedCost = seedCostFor(state, cropId);
   if (state.coins < seedCost) {
-    return { state, ok: false, message: `Il manque ${seedCost - state.coins} pièce(s) pour acheter une graine de ${crop.name.toLowerCase()}.` };
+    return { state, ok: false, message: `Il manque ${pieces(seedCost - state.coins)} pour acheter une graine de ${crop.name.toLowerCase()}.` };
   }
   const next = cloneGarden(state);
   next.coins -= seedCost;
@@ -521,7 +526,13 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
     return threshold > before && threshold <= next.totalHarvested;
   });
   const unlockText = unlocked.length
-    ? ` ${unlocked.map((id) => CROPS[id].name).join(", ")} débloqué${unlocked.length > 1 ? "s" : ""} !`
+    ? ` ${unlocked
+        .map((id) =>
+          unlocked.length > 1
+            ? CROPS[id].name
+            : `${CROPS[id].name} ${cropAgree(id, "débloqué", "débloquée")}`,
+        )
+        .join(", ")}${unlocked.length > 1 ? " débloqués" : ""} !`
     : "";
   return {
     state: next,

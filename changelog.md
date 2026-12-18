@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.3 - 2026-12-18
+
+- Le message de déblocage d'une graine accorde le participe au genre du légume : « Aubergine débloquée ! », « Concombre débloqué ! », « Carotte débloquée ! ».
+- Les messages de pièces manquantes s'écrivent « 1 pièce » et « 20 pièces » au lieu de « pièce(s) ».
+- Tests unitaires ajoutés pour les six déblocages et le singulier/pluriel des pièces.
+
 ## 1.14.2 - 2026-12-18
 
 - Correction des accords dans les textes : l'objectif annonce désormais « le concombre », « l'aubergine » et « le poireau » au lieu de « la concombre », « la aubergine » et « la poireau ».

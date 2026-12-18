@@ -43,6 +43,7 @@ import {
   waterAt,
   waterCapacity,
   weatherForDay,
+  type CropId,
   type EventId,
 } from "./garden";
 
@@ -335,6 +336,41 @@ describe("potager de La Saison des Radis", () => {
       expect(harvested.ok).toBe(true);
       expect(harvested.message).toContain(`${CROPS[crop].name} ${fem ? "vendue" : "vendu"}`);
     }
+    const unlockExpectations: Array<[CropId, string]> = [
+      ["carotte", "Carotte débloquée !"],
+      ["tomate", "Tomate débloquée !"],
+      ["concombre", "Concombre débloqué !"],
+      ["courge", "Courge débloquée !"],
+      ["aubergine", "Aubergine débloquée !"],
+      ["poireau", "Poireau débloqué !"],
+    ];
+    for (const [crop, expected] of unlockExpectations) {
+      const garden = {
+        ...createGarden(),
+        totalHarvested: CROPS[crop].unlockAt - 1,
+        plots: createGarden().plots.map((_, index) =>
+          index === 0 ? { crop, growth: CROPS[crop].days, watered: false } : null,
+        ),
+      };
+      const res = harvestAt(garden, 0);
+      expect(res.ok).toBe(true);
+      expect(res.message).toContain(expected);
+    }
+  });
+
+  it("accorde le singulier et le pluriel des pieces manquantes", () => {
+    const almost = { ...createGarden(), coins: 1 };
+    const seed = plantAt(almost, 0, "laitue");
+    expect(seed.ok).toBe(false);
+    expect(seed.message).toBe("Il manque 1 pièce pour acheter une graine de laitue.");
+    const empty = { ...createGarden(), coins: 0 };
+    const can = buyUpgrade(empty, "can");
+    expect(can.ok).toBe(false);
+    expect(can.message).toBe("Il manque 20 pièces pour améliorer l'arrosoir.");
+    const nearly = { ...createGarden(), coins: 19 };
+    const canOne = buyUpgrade(nearly, "can");
+    expect(canOne.ok).toBe(false);
+    expect(canOne.message).toBe("Il manque 1 pièce pour améliorer l'arrosoir.");
   });
 
   it("decrit l objectif : prochaine graine, grande recolte, saison accomplie", () => {
