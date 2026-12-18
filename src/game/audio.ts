@@ -153,6 +153,11 @@ export class PotagerAudio {
     this.tone(659, 0.16, "triangle", 0.08, 0.08);
   }
 
+  goldenHarvest() {
+    [659, 784, 988, 1319].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.08, i * 0.07));
+    this.tone(1568, 0.3, "sine", 0.05, 0.32);
+  }
+
   cook() {
     this.tone(392, 0.1, "triangle", 0.07);
     this.tone(523, 0.12, "triangle", 0.07, 0.08);

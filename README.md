@@ -56,7 +56,7 @@ veille sur les récoltes prêtes et un escargot sort sous la pluie.
 
 ## Primes et événements
 
-Chaque saison privilégie deux légumes, vendus moitié plus cher. Un événement
+Chaque saison privilégie deux légumes, vendus moitié plus cher. Chaque septième récolte est dorée et rapporte moitié plus, avec un éclat et un jingle. Un événement
 revient environ un jour sur deux : marché aux graines (graines moins chères),
 fête des recettes (+5 pièces par recette) ou vente au marché (+2 pièces par
 récolte). Le potager gagne aussi des rangs, d'Apprenti jardinier à Grand sage

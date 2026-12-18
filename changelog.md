@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 - 2026-12-18
+
+- Récolte dorée : chaque septième récolte rapporte moitié plus, avec un éclat doré, un badge temporaire, un jingle dédié et un message explicite.
+
 ## 1.10.1 - 2026-12-18
 
 - Correction : les animaux du potager passent dans le flux, sous les graines, et ne peuvent plus intercepter un tap destiné à une parcelle.

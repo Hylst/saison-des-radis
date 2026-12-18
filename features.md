@@ -79,6 +79,10 @@
 - [x] Niveau de potager en sept rangs
 - [x] Petales de printemps et pollen d'ete animes
 
+## Version 1.11.0
+
+- [x] Récolte dorée : chaque septième récolte rapporte moitié plus, éclat, badge, jingle
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

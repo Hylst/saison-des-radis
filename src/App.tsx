@@ -92,6 +92,12 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [selectedSeed, setSelectedSeed] = useState<CropId>("radis");
   const [message, setMessage] = useState("");
+  const [goldenBurst, setGoldenBurst] = useState<{ key: number; amount: number } | null>(null);
+  useEffect(() => {
+    if (!goldenBurst) return;
+    const timer = window.setTimeout(() => setGoldenBurst(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [goldenBurst]);
   const [askingNewSeason, setAskingNewSeason] = useState(false);
   const [showNotebook, setShowNotebook] = useState(false);
   const [night, setNight] = useState<number | null>(null);
@@ -243,7 +249,10 @@ export default function App() {
       setMessage(result.message);
       if (result.ok) {
         applyGarden(result.state);
-        if (result.unlocked?.length) audioRef.current?.unlock();
+        if (result.golden) {
+          setGoldenBurst({ key: Date.now(), amount: result.state.coins - garden.coins });
+          audioRef.current?.goldenHarvest();
+        } else if (result.unlocked?.length) audioRef.current?.unlock();
         else audioRef.current?.harvest();
       }
       return;
@@ -599,6 +608,12 @@ export default function App() {
             </button>
           ))}
         </div>
+      )}
+
+      {goldenBurst && (
+        <p className="sr-golden-burst" key={goldenBurst.key} role="status">
+          +{goldenBurst.amount} pièces dorées
+        </p>
       )}
 
       <div className="sr-bottom">

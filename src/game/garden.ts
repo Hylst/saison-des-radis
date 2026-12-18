@@ -187,6 +187,7 @@ export interface ActionResult {
   message: string;
   unlocked?: CropId[];
   harvested?: CropId;
+  golden?: boolean;
 }
 
 export function isCropId(value: unknown): value is CropId {
@@ -435,7 +436,10 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
     return { state, ok: false, message: `${crop.name} pousse encore (${plot.growth}/${crop.days}).` };
   }
   const before = state.totalHarvested;
-  const price = sellPriceFor(state, plot.crop);
+  const basePrice = sellPriceFor(state, plot.crop);
+  // Toute septieme recolte est doree : moitie de bonus en plus.
+  const golden = (before + 1) % 7 === 0;
+  const price = golden ? basePrice + Math.ceil(basePrice * 0.5) : basePrice;
   const next = cloneGarden(state);
   next.coins += price;
   next.harvests[plot.crop] += 1;
@@ -452,9 +456,12 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
   return {
     state: next,
     ok: true,
-    message: `Récolte : ${crop.name} vendu ${price} pièces.${unlockText}`,
+    message: golden
+      ? `Récolte dorée : ${crop.name} vendu ${price} pièces !${unlockText}`
+      : `Récolte : ${crop.name} vendu ${price} pièces.${unlockText}`,
     unlocked,
     harvested: plot.crop,
+    golden,
   };
 }
 

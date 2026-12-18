@@ -465,6 +465,24 @@ describe("potager de La Saison des Radis", () => {
     expect(sellPriceFor(sale, "laitue")).toBe(CROPS.laitue.sellPrice + 2 + (seasonPrime(sale).includes("laitue") ? Math.ceil(CROPS.laitue.sellPrice * 0.5) : 0));
   });
 
+  it("dore chaque septieme recolte", () => {
+    const base = createGarden();
+    const ready = (state: typeof base, crop: "radis" | "laitue") => ({
+      ...state,
+      plots: state.plots.map((_, index) =>
+        index === 0 ? { crop, growth: CROPS[crop].days, watered: false } : null,
+      ),
+    });
+    const sixth = { ...ready(base, "radis"), totalHarvested: 6 };
+    const price = sellPriceFor(sixth, "radis");
+    const result = harvestAt(sixth, 0);
+    expect(result.ok).toBe(true);
+    expect(result.golden).toBe(true);
+    expect(result.state.coins).toBe(sixth.coins + price + Math.ceil(price * 0.5));
+    expect(result.message).toContain("dorée");
+    expect(harvestAt(ready(result.state, "laitue"), 0).golden).toBe(false);
+  });
+
   it("donne un niveau au potager selon les recoltes", () => {
     const fresh = gardenLevel(createGarden());
     expect(fresh).toEqual({ level: 1, title: "Apprenti jardinier", next: 5 });

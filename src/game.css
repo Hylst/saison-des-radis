@@ -1599,3 +1599,43 @@ button {
     font-size: 11.5px;
   }
 }
+
+.sr-golden-burst {
+  margin: 0 auto;
+  width: fit-content;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: #4a2c00;
+  background: linear-gradient(135deg, #ffe9a3, #ffc94d 60%, #ffdf8a);
+  box-shadow: 0 6px 18px rgba(255, 190, 40, 0.45);
+  animation: sr-golden-pop 1.6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes sr-golden-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  30% {
+    transform: translateY(0) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-golden-burst {
+    animation: none;
+  }
+}

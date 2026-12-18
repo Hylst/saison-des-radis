@@ -383,6 +383,23 @@ test("animaux : presents selon le jour et la meteo", async ({ page }) => {
   expect(overlap).toBe(false);
 });
 
+test("recolte doree : la septieme recolte affiche un bonus", async ({ page }) => {
+  await seedSave(page, {
+    day: 6,
+    coins: 40,
+    totalHarvested: 6,
+    harvests: { radis: 6 },
+    plots: [{ crop: "radis", growth: 3, watered: false }, ...Array.from({ length: 7 }, () => null)],
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  const coins = page.locator('[data-testid="coins"]');
+  const before = Number(await coins.innerText());
+  await page.locator('button[data-plot-index="0"]').click();
+  await expect(page.getByRole("status").filter({ hasText: "pièces dorées" })).toBeVisible();
+  expect(Number(await coins.innerText())).toBeGreaterThan(before);
+});
+
 test("journal : chaque nuit s inscrit dans le carnet", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Commencer la saison" }).click();
