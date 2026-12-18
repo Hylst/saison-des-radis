@@ -483,6 +483,13 @@ describe("potager de La Saison des Radis", () => {
     expect(harvestAt(ready(result.state, "laitue"), 0).golden).toBe(false);
   });
 
+  it("garde un indice de trophee juste quand le carnet de recettes grandit", () => {
+    const hint = TROPHIES.find((trophy) => trophy.id === "carnet-plein")!.hint;
+    expect(hint).toContain("toutes les recettes");
+    expect(hint).not.toMatch(/\b(cinq|six|sept|huit|\d+)\b/);
+    expect(RECIPES.length).toBeGreaterThan(5);
+  });
+
   it("donne un niveau au potager selon les recoltes", () => {
     const fresh = gardenLevel(createGarden());
     expect(fresh).toEqual({ level: 1, title: "Apprenti jardinier", next: 5 });

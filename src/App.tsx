@@ -227,7 +227,7 @@ export default function App() {
     if (!isCropUnlocked(cropId, garden.totalHarvested)) return;
     setSelectedSeed(cropId);
     const crop = CROPS[cropId];
-    setMessage(`${crop.name} sélectionné : touchez une parcelle vide pour semer (${crop.seedCost} pièces).`);
+    setMessage(`${crop.name} sélectionné : touchez une parcelle vide pour semer (${seedCostFor(garden, cropId)} pièces).`);
     audioRef.current?.click();
   };
 

@@ -7,8 +7,8 @@
 Un potager de six parcelles au tour par jour. Les graines coûtent des
 pièces, l'arrosoir offre trois gouttes quotidiennes, la pluie arrose
 automatiquement certaines journées et chaque récolte rapporte des pièces
-tout en débloquant progressivement carotte, tomate et courge. Le rythme est
-volontairement lent, sans échec ni chronomètre.
+tout en débloquant progressivement les huit légumes, du radis à l'aubergine.
+Le rythme est volontairement lent, sans échec ni chronomètre.
 
 ## Stack technique
 

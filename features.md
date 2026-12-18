@@ -79,6 +79,12 @@
 - [x] Niveau de potager en sept rangs
 - [x] Petales de printemps et pollen d'ete animes
 
+## Version 1.11.1
+
+- [x] Prix remise affiché dans le message de sélection d'une graine
+- [x] Indice du trophée Carnet plein aligné sur les sept recettes
+- [x] README et about à jour (huit légumes, sept recettes)
+
 ## Version 1.11.0
 
 - [x] Récolte dorée : chaque septième récolte rapporte moitié plus, éclat, badge, jingle

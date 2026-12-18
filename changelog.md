@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.1 - 2026-12-18
+
+- Le message de sélection d'une graine affiche le prix réel, remise du marché aux graines comprise.
+- L'indice du trophée Carnet plein ne promet plus un nombre de recettes périmé.
+- Documentation remise à jour : huit légumes, sept recettes, huit trophées.
+
 ## 1.11.0 - 2026-12-18
 
 - Récolte dorée : chaque septième récolte rapporte moitié plus, avec un éclat doré, un badge temporaire, un jingle dédié et un message explicite.

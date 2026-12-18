@@ -88,7 +88,7 @@ export const TROPHIES: TrophyDef[] = [
   { id: "jardinier", name: "Jardinier", hint: "Récolter dix légumes." },
   { id: "grande-recolte", name: "Grande récolte", hint: "Atteindre trente récoltes." },
   { id: "cuisinier", name: "Cuisinier", hint: "Préparer trois recettes." },
-  { id: "carnet-plein", name: "Carnet plein", hint: "Préparer les cinq recettes." },
+  { id: "carnet-plein", name: "Carnet plein", hint: "Préparer toutes les recettes du carnet." },
   { id: "potager-plein", name: "Potager au complet", hint: "Ouvrir les huit parcelles." },
   { id: "collection", name: "Collection", hint: "Récolter les huit légumes." },
   { id: "saisonnier", name: "Saisonnier", hint: "Atteindre le trentième jour." },

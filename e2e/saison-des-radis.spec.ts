@@ -357,6 +357,17 @@ test("prime de saison, evenement du jour et niveau du potager", async ({ page })
   await expect(page.getByTestId("garden-level")).toContainText("Jardinier");
 });
 
+test("marche aux graines : le message de selection affiche le prix remise", async ({ page }) => {
+  await seedSave(page, { day: 4, unlockedPlots: 6 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator('.sr-bonus[data-event="marche"]')).toContainText("Marché aux graines");
+  const laitue = page.locator('button[data-seed="laitue"]');
+  await expect(laitue).toHaveAttribute("aria-label", /graine 1 pièces/);
+  await laitue.click();
+  await expect(page.getByRole("status")).toContainText("(1 pièces)");
+});
+
 test("animaux : presents selon le jour et la meteo", async ({ page }) => {
   await seedSave(page, { day: 6, weather: "pluie" });
   await page.goto("./");
