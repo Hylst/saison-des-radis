@@ -368,6 +368,19 @@ test("animaux : presents selon le jour et la meteo", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("ronronne");
   await expect(page.locator('[data-animal="chat"]')).toHaveAttribute("data-mood", "heureux");
   await expect(page.locator('[data-animal="chat"]')).toHaveAccessibleName("Caresser le chat");
+  await page.setViewportSize({ width: 320, height: 568 });
+  const overlap = await page.evaluate(() => {
+    const animals = [...document.querySelectorAll<HTMLElement>("[data-animal]")];
+    const plots = [...document.querySelectorAll<HTMLElement>("button[data-plot-index]")];
+    return animals.some((animal) => {
+      const a = animal.getBoundingClientRect();
+      return plots.some((plot) => {
+        const b = plot.getBoundingClientRect();
+        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      });
+    });
+  });
+  expect(overlap).toBe(false);
 });
 
 test("journal : chaque nuit s inscrit dans le carnet", async ({ page }) => {

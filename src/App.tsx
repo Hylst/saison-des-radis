@@ -400,28 +400,6 @@ export default function App() {
           <span className="sr-butterfly two" />
         </div>
       )}
-      {animals.length > 0 && (
-        <div className="sr-animals">
-          {animals.map((animal) => (
-            <button
-              key={animal}
-              type="button"
-              className="sr-animal"
-              data-animal={animal}
-              data-mood={animalMood[animal] ? "heureux" : "calme"}
-              aria-label={ANIMAL_LABELS[animal]}
-              onClick={() => handleAnimal(animal)}
-            >
-              <span className={`sr-animal-body ${animal}`} aria-hidden />
-              {animalMood[animal] && (
-                <span className="sr-animal-heart" aria-hidden>
-                  ♥
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
       <div className={`sr-season-deco ${season}`} aria-hidden>
         <span />
         <span />
@@ -599,6 +577,29 @@ export default function App() {
           );
         })}
       </section>
+
+      {animals.length > 0 && (
+        <div className="sr-animals">
+          {animals.map((animal) => (
+            <button
+              key={animal}
+              type="button"
+              className="sr-animal"
+              data-animal={animal}
+              data-mood={animalMood[animal] ? "heureux" : "calme"}
+              aria-label={ANIMAL_LABELS[animal]}
+              onClick={() => handleAnimal(animal)}
+            >
+              <span className={`sr-animal-body ${animal}`} aria-hidden />
+              {animalMood[animal] && (
+                <span className="sr-animal-heart" aria-hidden>
+                  ♥
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="sr-bottom">
         <div className="sr-bottom-actions">

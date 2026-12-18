@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 - 2026-12-18
+
+- Correction : les animaux du potager passent dans le flux, sous les graines, et ne peuvent plus intercepter un tap destiné à une parcelle.
+
 ## 1.10.0 - 2026-12-18
 
 - Prime de saison : deux légumes par saison se vendent moitié plus cher.
