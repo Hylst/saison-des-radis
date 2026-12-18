@@ -406,9 +406,11 @@ test("recolte doree : la septieme recolte affiche un bonus", async ({ page }) =>
   await page.getByRole("button", { name: "Continuer la saison" }).click();
   const coins = page.locator('[data-testid="coins"]');
   const before = Number(await coins.innerText());
+  await expect(page.getByTestId("golden-progress")).toContainText("6/7");
   await page.locator('button[data-plot-index="0"]').click();
   await expect(page.getByRole("status").filter({ hasText: "pièces dorées" })).toBeVisible();
   expect(Number(await coins.innerText())).toBeGreaterThan(before);
+  await expect(page.getByTestId("golden-progress")).toContainText("0/7");
 });
 
 test("journal : chaque nuit s inscrit dans le carnet", async ({ page }) => {
@@ -422,6 +424,26 @@ test("journal : chaque nuit s inscrit dans le carnet", async ({ page }) => {
   await expect(entry).toBeVisible();
   await expect(entry).toContainText("Jour 1");
   await expect(entry).toContainText("1 pousse");
+});
+
+test("journal : tout l historique de trente jours est liste dans le carnet", async ({ page }) => {
+  await seedSave(page, {
+    day: 13,
+    journal: Array.from({ length: 12 }, (_, index) => ({
+      day: index + 1,
+      weather: index % 2 === 0 ? "soleil" : "pluie",
+      grown: 1,
+      harvested: index % 3,
+    })),
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await page.getByRole("button", { name: /Carnet/ }).click();
+  await expect(page.locator(".sr-journal li")).toHaveCount(12);
+  await expect(page.locator('[data-journal="1"]')).toHaveCount(1);
+  await expect(page.locator('[data-journal="12"]')).toHaveCount(1);
+  const scrollable = await page.locator(".sr-journal").evaluate((element) => getComputedStyle(element).overflowY);
+  expect(scrollable).toBe("auto");
 });
 
 test("mode detente : masque objectif et quetes, persiste", async ({ page }) => {

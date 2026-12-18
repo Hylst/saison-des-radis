@@ -58,7 +58,7 @@ veille sur les récoltes prêtes et un escargot sort sous la pluie.
 
 ## Primes et événements
 
-Chaque saison privilégie deux légumes, vendus moitié plus cher. Chaque septième récolte est dorée et rapporte moitié plus, avec un éclat et un jingle. Un événement
+Chaque saison privilégie deux légumes, vendus moitié plus cher. Chaque septième récolte est dorée et rapporte moitié plus, avec un éclat et un jingle ; un compteur dans les bonus du jour rappelle la progression vers la prochaine dorée. Un événement
 revient environ un jour sur deux : marché aux graines (graines moins chères),
 fête des recettes (+5 pièces par recette) ou vente au marché (+2 pièces par
 récolte). Le potager gagne aussi des rangs, d'Apprenti jardinier à Grand sage
@@ -67,14 +67,14 @@ des courges, selon les récoltes cumulées.
 ## Journal, animaux et mode détente
 
 Chaque nuit s'inscrit dans le journal du carnet (météo, pousses, récoltes),
-gardé sur trente jours. Les animaux du potager se laissent approcher : caresser
+gardé sur trente jours et affiché en entier dans une liste défilante. Les animaux du potager se laissent approcher : caresser
 le chat, siffler avec l'oiseau, saluer l'escargot. Le mode détente, mémorisé avec
 la sauvegarde, masque l'objectif et les quêtes du jour pour jouer sans pression.
 
 ## Musique et animations
 
 Une musique d'ambiance douce est synthétisée en Web Audio (boucle pentatonique
-avec basse) et suit le bouton son. Les légumes se balancent doucement, une
+avec basse dont la couleur suit la saison) et suit le bouton son. Les légumes se balancent doucement, une
 parcelle prête respire, et le badge du carnet pulse ; toutes ces animations
 sont désactivées avec `prefers-reduced-motion`. La version du jeu est affichée
 sur l'écran d'accueil.

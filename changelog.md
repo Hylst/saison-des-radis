@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.0 - 2026-12-18
+
+- Le journal du carnet affiche les trente nuits conservées dans une liste défilante, au lieu des huit dernières.
+- Indicateur de prochaine récolte dorée dans les bonus du jour (progression sur sept).
+- La basse de la musique change de couleur selon la saison du potager.
+
 ## 1.11.1 - 2026-12-18
 
 - Le message de sélection d'une graine affiche le prix réel, remise du marché aux graines comprise.

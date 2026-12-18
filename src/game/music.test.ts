@@ -22,6 +22,23 @@ describe("musique du potager", () => {
     }
   });
 
+  it("adapte la basse a la saison sans sortir des bornes douces", () => {
+    const moods = ["printemps", "ete", "automne", "hiver"] as const;
+    const basses = moods.map((mood) => noteAt(0, mood).bass);
+    expect(new Set(basses).size).toBe(4);
+    for (const mood of moods) {
+      for (let step = 0; step < MUSIC_STEPS; step += 1) {
+        const note = noteAt(step, mood);
+        expect(note.freq).toBeGreaterThan(200);
+        expect(note.freq).toBeLessThan(900);
+        if (note.bass !== undefined) {
+          expect(note.bass).toBeGreaterThan(60);
+          expect(note.bass).toBeLessThan(200);
+        }
+      }
+    }
+  });
+
   it("pose un accord par mesure et un pepiement regulier", () => {
     expect(noteAt(0).chord).toHaveLength(3);
     expect(noteAt(8).chord).toHaveLength(3);

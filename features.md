@@ -79,6 +79,12 @@
 - [x] Niveau de potager en sept rangs
 - [x] Petales de printemps et pollen d'ete animes
 
+## Version 1.12.0
+
+- [x] Journal complet des trente nuits dans une liste défilante
+- [x] Progression de la prochaine récolte dorée dans les bonus
+- [x] Basse de la musique adaptée à la saison
+
 ## Version 1.11.1
 
 - [x] Prix remise affiché dans le message de sélection d'une graine

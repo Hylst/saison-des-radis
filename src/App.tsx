@@ -17,6 +17,7 @@ import {
   eventForDay,
   gardenAnimals,
   gardenLevel,
+  goldenProgress,
   hasProgress,
   harvestAt,
   isCropUnlocked,
@@ -157,6 +158,7 @@ export default function App() {
     setScreen("playing");
     audioRef.current?.click();
     audioRef.current?.setWeather("soleil");
+    audioRef.current?.setSeason("printemps");
     audioRef.current?.startMusic();
   };
 
@@ -165,6 +167,7 @@ export default function App() {
     setScreen("playing");
     audioRef.current?.click();
     audioRef.current?.setWeather(garden.weather);
+    audioRef.current?.setSeason(seasonForDay(garden.day));
     audioRef.current?.startMusic();
   };
 
@@ -273,6 +276,7 @@ export default function App() {
     setMessage(result.message);
     audioRef.current?.sleep();
     audioRef.current?.setWeather(result.state.weather);
+    audioRef.current?.setSeason(seasonForDay(result.state.day));
     setNight(result.state.day);
   };
 
@@ -304,6 +308,7 @@ export default function App() {
   const prime = seasonPrime(garden);
   const dayEvent = eventForDay(garden.day, garden.seed);
   const level = gardenLevel(garden);
+  const golden = goldenProgress(garden.totalHarvested);
   const soundLabel = save.soundEnabled ? "Couper le son" : "Activer le son";
 
   if (screen === "menu") {
@@ -476,6 +481,9 @@ export default function App() {
             {dayEvent.name} : {dayEvent.short}
           </span>
         )}
+        <span className="sr-bonus golden" data-testid="golden-progress">
+          Récolte dorée : {golden.done}/{golden.every}
+        </span>
       </div>
 
       {!save.relaxed && (
@@ -705,7 +713,7 @@ export default function App() {
             <p className="sr-journal-empty">Le journal s'écrit après chaque nuit.</p>
           ) : (
             <ul className="sr-journal">
-              {[...garden.journal].reverse().slice(0, 8).map((entry) => (
+              {[...garden.journal].reverse().map((entry) => (
                 <li key={entry.day} data-journal={entry.day}>
                   <b>Jour {entry.day}</b>
                   <span>

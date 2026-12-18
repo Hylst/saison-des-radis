@@ -1,5 +1,5 @@
 /** Sons doux du potager, synthetises en Web Audio. */
-import { MUSIC_INTERVAL_MS, noteAt } from "./music";
+import { MUSIC_INTERVAL_MS, noteAt, type MusicMood } from "./music";
 
 export class PotagerAudio {
   private ctx: AudioContext | null = null;
@@ -7,6 +7,7 @@ export class PotagerAudio {
   private musicTimer: number | null = null;
   private musicStep = 0;
   private musicDesired = false;
+  private mood: MusicMood = "printemps";
   private weather: "soleil" | "pluie" = "soleil";
   private rainSource: AudioBufferSourceNode | null = null;
   enabled = true;
@@ -34,10 +35,15 @@ export class PotagerAudio {
     this.pauseMusic();
   }
 
+  /** Change la couleur de la boucle selon la saison du potager. */
+  setSeason(mood: MusicMood) {
+    this.mood = mood;
+  }
+
   private resumeMusic() {
     if (!this.enabled || this.musicTimer !== null) return;
     const tick = () => {
-      const note = noteAt(this.musicStep);
+      const note = noteAt(this.musicStep, this.mood);
       this.musicStep += 1;
       this.tone(note.freq, note.duration, "sine", note.velocity);
       if (note.bass !== undefined) this.tone(note.bass, 1.8, "triangle", 0.028);

@@ -4,6 +4,7 @@ import {
   CROPS,
   CROP_ORDER,
   DEFAULT_SEED,
+  GOLDEN_EVERY,
   MAX_PLOTS,
   QUESTS,
   RECIPES,
@@ -22,6 +23,7 @@ import {
   gardenAnimals,
   gardenLevel,
   goalReached,
+  goldenProgress,
   hasProgress,
   harvestAt,
   isCropUnlocked,
@@ -481,6 +483,14 @@ describe("potager de La Saison des Radis", () => {
     expect(result.state.coins).toBe(sixth.coins + price + Math.ceil(price * 0.5));
     expect(result.message).toContain("dorée");
     expect(harvestAt(ready(result.state, "laitue"), 0).golden).toBe(false);
+  });
+
+  it("calcule la progression vers la recolte doree", () => {
+    expect(GOLDEN_EVERY).toBe(7);
+    expect(goldenProgress(0)).toEqual({ done: 0, every: 7 });
+    expect(goldenProgress(6)).toEqual({ done: 6, every: 7 });
+    expect(goldenProgress(7)).toEqual({ done: 0, every: 7 });
+    expect(goldenProgress(13)).toEqual({ done: 6, every: 7 });
   });
 
   it("garde un indice de trophee juste quand le carnet de recettes grandit", () => {

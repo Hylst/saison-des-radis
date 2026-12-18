@@ -58,6 +58,7 @@ export const WATER_PER_DAY = 3;
 export const START_COINS = 10;
 export const DEFAULT_SEED = 20261215;
 export const SEASON_GOAL = 30;
+export const GOLDEN_EVERY = 7;
 
 export const CAN_MAX = 3;
 export const CAN_COSTS = [20, 40, 80];
@@ -426,6 +427,11 @@ export function waterAt(state: GardenState, index: number): ActionResult {
   return { state: next, ok: true, message: `${crop.name} arrosé. Il poussera cette nuit.` };
 }
 
+/** Progression vers la prochaine recolte doree : 0/7 juste apres une doree, 6/7 juste avant. */
+export function goldenProgress(totalHarvested: number): { done: number; every: number } {
+  return { done: ((totalHarvested % GOLDEN_EVERY) + GOLDEN_EVERY) % GOLDEN_EVERY, every: GOLDEN_EVERY };
+}
+
 export function harvestAt(state: GardenState, index: number): ActionResult {
   const plotIssue = plotError(state, index);
   if (plotIssue) return { state, ok: false, message: plotIssue };
@@ -438,7 +444,7 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
   const before = state.totalHarvested;
   const basePrice = sellPriceFor(state, plot.crop);
   // Toute septieme recolte est doree : moitie de bonus en plus.
-  const golden = (before + 1) % 7 === 0;
+  const golden = (before + 1) % GOLDEN_EVERY === 0;
   const price = golden ? basePrice + Math.ceil(basePrice * 0.5) : basePrice;
   const next = cloneGarden(state);
   next.coins += price;
