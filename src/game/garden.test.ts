@@ -39,6 +39,7 @@ import {
   sellPriceFor,
   sleepDay,
   trophyList,
+  waterAll,
   waterAt,
   waterCapacity,
   weatherForDay,
@@ -127,6 +128,42 @@ describe("potager de La Saison des Radis", () => {
     expect(waterAt(garden, 3).ok).toBe(false);
     garden = sleepDay(garden).state;
     expect(garden.waterLeft).toBe(WATER_PER_DAY);
+  });
+
+  it("arrose toutes les parcelles assoiffees dans la limite de l arrosoir", () => {
+    let garden = createGarden();
+    garden = {
+      ...garden,
+      plots: garden.plots.map((_, index) => (index < 4 ? { crop: "radis" as const, growth: 0, watered: false } : null)),
+    };
+    const before = garden.waterLeft;
+    expect(before).toBe(3);
+    const once = waterAll(garden);
+    expect(once.ok).toBe(true);
+    expect(once.state.waterLeft).toBe(0);
+    expect(once.state.plots.filter((plot) => plot?.watered).length).toBe(3);
+    expect(once.message).toBe("3 parcelles arrosées, l'arrosoir est vide : 1 attend demain.");
+    expect(waterAll(once.state).ok).toBe(false);
+    expect(waterAll(createGarden()).ok).toBe(false);
+  });
+
+  it("ignore les parcelles pretes a recolter et les parcelles deja arrosees", () => {
+    let garden = createGarden();
+    garden = {
+      ...garden,
+      plots: garden.plots.map((_, index) => {
+        if (index === 0) return { crop: "radis" as const, growth: 3, watered: true };
+        if (index === 1) return { crop: "radis" as const, growth: 1, watered: true };
+        if (index === 2) return { crop: "radis" as const, growth: 0, watered: false };
+        return null;
+      }),
+    };
+    const res = waterAll(garden);
+    expect(res.ok).toBe(true);
+    expect(res.message).toBe("1 parcelle arrosée.");
+    expect(res.state.waterLeft).toBe(garden.waterLeft - 1);
+    expect(res.state.plots[0]?.watered).toBe(true);
+    expect(res.state.plots[2]?.watered).toBe(true);
   });
 
   it("fait pousser seulement les parcelles arrosees et la pluie arrose le nouveau jour", () => {

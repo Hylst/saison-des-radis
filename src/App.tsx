@@ -31,6 +31,7 @@ import {
   seedCostFor,
   sleepDay,
   trophyList,
+  waterAll,
   waterAt,
   waterCapacity,
   weatherForDay,
@@ -261,6 +262,17 @@ export default function App() {
       return;
     }
     const result = waterAt(garden, index);
+    setMessage(result.message);
+    if (result.ok) {
+      applyGarden(result.state);
+      audioRef.current?.water();
+    } else {
+      audioRef.current?.error();
+    }
+  };
+
+  const handleWaterAll = () => {
+    const result = waterAll(garden);
     setMessage(result.message);
     if (result.ok) {
       applyGarden(result.state);
@@ -521,6 +533,18 @@ export default function App() {
           </section>
         </>
       )}
+
+      <div className="sr-water-row">
+        <button
+          type="button"
+          className="sr-btn small sr-water-all"
+          data-testid="water-all"
+          onClick={handleWaterAll}
+        >
+          Arroser tout
+        </button>
+        <span className="sr-water-hint">Une goutte par parcelle assoiffée</span>
+      </div>
 
       <section className={`sr-plots${garden.unlockedPlots > 6 ? " wide" : ""}`} aria-label="Parcelles du potager">
         {garden.plots.slice(0, garden.unlockedPlots).map((plot, index) => {

@@ -79,6 +79,11 @@
 - [x] Niveau de potager en sept rangs
 - [x] Petales de printemps et pollen d'ete animes
 
+## Version 1.14.0
+
+- [x] Bouton Arroser tout dans la limite de l'arrosoir
+- [x] Fonction pure waterAll testée en unité et en E2E
+
 ## Version 1.13.0
 
 - [x] Huitième recette : Velouté de poireaux, illustrée localement

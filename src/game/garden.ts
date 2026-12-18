@@ -430,6 +430,34 @@ export function waterAt(state: GardenState, index: number): ActionResult {
   return { state: next, ok: true, message: `${crop.name} arrosé. Il poussera cette nuit.` };
 }
 
+/** Arrose d'un geste toutes les parcelles assoiffees, dans la limite de l'arrosoir. */
+export function waterAll(state: GardenState): ActionResult {
+  const thirst = state.plots
+    .map((plot, index) => ({ plot, index }))
+    .filter((entry) => entry.plot && !isReady(entry.plot) && !entry.plot.watered);
+  if (thirst.length === 0) {
+    return { state, ok: false, message: "Aucune parcelle plantée n'a soif aujourd'hui." };
+  }
+  if (state.waterLeft <= 0) {
+    return { state, ok: false, message: "L'arrosoir est vide. Dormez pour le remplir." };
+  }
+  const next = cloneGarden(state);
+  let watered = 0;
+  for (const entry of thirst) {
+    if (next.waterLeft <= 0) break;
+    next.plots[entry.index] = { ...entry.plot!, watered: true };
+    next.waterLeft -= 1;
+    next.today.watered += 1;
+    watered += 1;
+  }
+  const rest = thirst.length - watered;
+  const message =
+    rest > 0
+      ? `${watered} parcelle${watered > 1 ? "s" : ""} arrosée${watered > 1 ? "s" : ""}, l'arrosoir est vide : ${rest} attend${rest > 1 ? "ent" : ""} demain.`
+      : `${watered} parcelle${watered > 1 ? "s" : ""} arrosée${watered > 1 ? "s" : ""}.`;
+  return { state: next, ok: true, message };
+}
+
 /** Progression vers la prochaine recolte doree : 0/7 juste apres une doree, 6/7 juste avant. */
 export function goldenProgress(totalHarvested: number): { done: number; every: number } {
   return { done: ((totalHarvested % GOLDEN_EVERY) + GOLDEN_EVERY) % GOLDEN_EVERY, every: GOLDEN_EVERY };

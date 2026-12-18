@@ -198,6 +198,31 @@ test("carnet : preparer la salade apres les recoltes", async ({ page }) => {
   await expect(carnetBtn).toBeFocused();
 });
 
+test("arroser tout : sert les premieres parcelles assoiffees puis vide l arrosoir", async ({ page }) => {
+  await seedSave(page, {
+    waterLeft: 2,
+    plots: [
+      { crop: "radis", growth: 0, watered: false },
+      { crop: "radis", growth: 0, watered: false },
+      { crop: "radis", growth: 0, watered: false },
+      null,
+      null,
+      null,
+    ],
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await page.getByTestId("water-all").click();
+  await expect(page.locator('button[data-plot-index="0"]')).toHaveAttribute("data-watered", "true");
+  await expect(page.locator('button[data-plot-index="1"]')).toHaveAttribute("data-watered", "true");
+  await expect(page.locator('button[data-plot-index="2"]')).toHaveAttribute("data-watered", "false");
+  await expect(page.getByTestId("water-left")).toHaveText("0/3");
+  await expect(page.getByRole("status")).toContainText("2 parcelles arrosées");
+  await page.getByTestId("water-all").click();
+  await expect(page.getByRole("status")).toContainText("arrosoir est vide");
+  await expect(page.getByTestId("water-left")).toHaveText("0/3");
+});
+
 test("carnet : le veloute de poireaux est cuisine avec son illustration", async ({ page }) => {
   await seedSave(page, { harvests: { poireau: 2, carotte: 1 } });
   await page.goto("./");

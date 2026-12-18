@@ -1648,3 +1648,17 @@ button {
   border-color: rgba(180, 128, 26, 0.55);
   color: #6b4508;
 }
+
+.sr-water-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 2px;
+  flex-wrap: wrap;
+}
+
+.sr-water-hint {
+  font-size: 0.78rem;
+  color: #7a5a3a;
+}

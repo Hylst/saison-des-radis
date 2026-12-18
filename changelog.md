@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 - 2026-12-18
+
+- Bouton Arroser tout : arrose d'un geste les parcelles plantées assoiffées, dans la limite de l'arrosoir.
+- Les parcelles déjà arrosées et celles prêtes à récolter sont ignorées.
+
 ## 1.13.0 - 2026-12-18
 
 - Nouvelle recette : Velouté de poireaux (deux poireaux et une carotte, 28 pièces), avec son illustration locale. Le poireau servait jusqu'ici à la vente seulement.
