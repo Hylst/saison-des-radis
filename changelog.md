@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.14.2 - 2026-12-18
+
+- Correction des accords dans les textes : l'objectif annonce désormais « le concombre », « l'aubergine » et « le poireau » au lieu de « la concombre », « la aubergine » et « la poireau ».
+- Les messages de plantation, d'arrosage, de récolte et de sélection de graine accordent articles et participes au genre de chaque légume (« La laitue est plantée », « Récolte : Aubergine vendue 26 pièces »).
+- Les libellés accessibles des parcelles suivent le même accord (« Laitue prête à récolter », « arrosée »).
+
 ## 1.14.1 - 2026-12-18
 
 - Correction : la transition de nuit intercepte les clics et le clavier, et refuse un second Dormir pendant l'animation ; un double clic ne fait plus sauter un jour.

@@ -14,6 +14,7 @@ import {
   buyUpgrade,
   claimQuest,
   cookRecipe,
+  cropAgree,
   eventForDay,
   gardenAnimals,
   gardenLevel,
@@ -72,8 +73,8 @@ function RainIcon() {
 function plotLabel(plot: GardenState["plots"][number], index: number, cropId?: CropId): string {
   if (!plot) return `Parcelle ${index + 1}, vide${cropId ? `, planter ${CROPS[cropId].name}` : ""}`;
   const crop = CROPS[plot.crop];
-  if (isReady(plot)) return `Parcelle ${index + 1}, ${crop.name} prêt à récolter`;
-  return `Parcelle ${index + 1}, ${crop.name}, pousse ${plot.growth} sur ${crop.days}${plot.watered ? ", arrosé" : ", à arroser"}`;
+  if (isReady(plot)) return `Parcelle ${index + 1}, ${crop.name} ${cropAgree(plot.crop, "prêt", "prête")} à récolter`;
+  return `Parcelle ${index + 1}, ${crop.name}, pousse ${plot.growth} sur ${crop.days}${plot.watered ? ", arrosée" : ", à arroser"}`;
 }
 
 const ANIMAL_LABELS: Record<AnimalId, string> = {
@@ -232,7 +233,9 @@ export default function App() {
     if (!isCropUnlocked(cropId, garden.totalHarvested)) return;
     setSelectedSeed(cropId);
     const crop = CROPS[cropId];
-    setMessage(`${crop.name} sélectionné : touchez une parcelle vide pour semer (${seedCostFor(garden, cropId)} pièces).`);
+    setMessage(
+      `${crop.name} ${cropAgree(cropId, "sélectionné", "sélectionnée")} : touchez une parcelle vide pour semer (${seedCostFor(garden, cropId)} pièces).`,
+    );
     audioRef.current?.click();
   };
 
@@ -585,7 +588,7 @@ export default function App() {
                     <CropIcon crop={plot.crop} scale={scale} ready={ready} />
                   )}
                   <span className="sr-plot-label">
-                    {crop.name} {ready ? "prêt !" : `${plot.growth}/${crop.days}`}
+                    {crop.name} {ready ? `${cropAgree(plot.crop, "prêt", "prête")} !` : `${plot.growth}/${crop.days}`}
                   </span>
                   {plot.watered && !ready && <span className="sr-drop" aria-hidden>💧</span>}
                 </>

@@ -287,6 +287,56 @@ describe("potager de La Saison des Radis", () => {
     expect(CROP_ORDER).toHaveLength(8);
   });
 
+  it("accorde articles et participes passes au genre de chaque legume", () => {
+    const objectiveSteps: Array<[number, string]> = [
+      [0, "débloquer la carotte"],
+      [2, "débloquer la tomate"],
+      [4, "débloquer le concombre"],
+      [5, "débloquer la courge"],
+      [6, "débloquer l'aubergine"],
+      [8, "débloquer le poireau"],
+    ];
+    for (const [total, expected] of objectiveSteps) {
+      expect(objectiveText({ ...createGarden(), totalHarvested: total })).toContain(expected);
+    }
+    const articles: Record<string, string> = {
+      radis: "Le radis",
+      laitue: "La laitue",
+      carotte: "La carotte",
+      tomate: "La tomate",
+      courge: "La courge",
+      poireau: "Le poireau",
+      concombre: "Le concombre",
+      aubergine: "L'aubergine",
+    };
+    const feminines = new Set(["laitue", "carotte", "tomate", "courge", "aubergine"]);
+    for (const crop of CROP_ORDER) {
+      const fem = feminines.has(crop);
+      const base = { ...createGarden(), coins: 99, totalHarvested: 10, waterLeft: 9 };
+      const planted = plantAt(base, 0, crop);
+      expect(planted.ok).toBe(true);
+      expect(planted.message).toContain(`${articles[crop]} est ${fem ? "plantée" : "planté"}`);
+      const watered = waterAt(planted.state, 0);
+      expect(watered.ok).toBe(true);
+      expect(watered.message).toContain(`${articles[crop]} est ${fem ? "arrosée" : "arrosé"}`);
+      expect(watered.message).toContain(fem ? "elle poussera cette nuit" : "il poussera cette nuit");
+      const readyGarden = {
+        ...createGarden(),
+        plots: createGarden().plots.map((_, index) =>
+          index === 0 ? { crop, growth: CROPS[crop].days, watered: false } : null,
+        ),
+      };
+      const refused = waterAt(readyGarden, 0);
+      expect(refused.ok).toBe(false);
+      expect(refused.message).toContain(
+        `${articles[crop]} est ${fem ? "prête" : "prêt"} à être ${fem ? "récoltée" : "récolté"}`,
+      );
+      const harvested = harvestAt(readyGarden, 0);
+      expect(harvested.ok).toBe(true);
+      expect(harvested.message).toContain(`${CROPS[crop].name} ${fem ? "vendue" : "vendu"}`);
+    }
+  });
+
   it("decrit l objectif : prochaine graine, grande recolte, saison accomplie", () => {
     expect(objectiveText(createGarden())).toContain("2 récoltes pour débloquer la carotte");
     const allSeeds = { ...createGarden(), totalHarvested: SEASON_GOAL - 2 };

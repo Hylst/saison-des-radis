@@ -84,6 +84,11 @@
 - [x] Bouton Arroser tout dans la limite de l'arrosoir
 - [x] Fonction pure waterAll testée en unité et en E2E
 
+## Version 1.14.2
+
+- [x] Articles et participes accordés au genre de chaque légume dans l'objectif, la plantation, l'arrosage, la récolte et les libellés de parcelle
+- [x] Test unitaire couvrant les huit légumes et les six étapes de déblocage
+
 ## Version 1.14.1
 
 - [x] Transition de nuit qui intercepte clic et clavier, verrou contre un double Dormir

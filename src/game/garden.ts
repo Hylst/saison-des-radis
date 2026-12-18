@@ -28,6 +28,10 @@ export interface CropDef {
   seedCost: number;
   sellPrice: number;
   unlockAt: number;
+  /** Article defini, pour accorder les textes : « le radis », « la laitue », « l'aubergine ». */
+  article: "le" | "la" | "l'";
+  /** Genre du legume, pour accorder participes et pronoms. */
+  fem: boolean;
 }
 
 export const CROP_ORDER: CropId[] = [
@@ -42,15 +46,31 @@ export const CROP_ORDER: CropId[] = [
 ];
 
 export const CROPS: Record<CropId, CropDef> = {
-  radis: { id: "radis", name: "Radis", days: 2, seedCost: 1, sellPrice: 4, unlockAt: 0 },
-  laitue: { id: "laitue", name: "Laitue", days: 3, seedCost: 2, sellPrice: 7, unlockAt: 0 },
-  carotte: { id: "carotte", name: "Carotte", days: 4, seedCost: 3, sellPrice: 11, unlockAt: 2 },
-  tomate: { id: "tomate", name: "Tomate", days: 5, seedCost: 4, sellPrice: 16, unlockAt: 4 },
-  courge: { id: "courge", name: "Courge", days: 6, seedCost: 6, sellPrice: 24, unlockAt: 6 },
-  poireau: { id: "poireau", name: "Poireau", days: 7, seedCost: 8, sellPrice: 32, unlockAt: 10 },
-  concombre: { id: "concombre", name: "Concombre", days: 3, seedCost: 3, sellPrice: 9, unlockAt: 5 },
-  aubergine: { id: "aubergine", name: "Aubergine", days: 6, seedCost: 7, sellPrice: 26, unlockAt: 8 },
+  radis: { id: "radis", name: "Radis", days: 2, seedCost: 1, sellPrice: 4, unlockAt: 0, article: "le", fem: false },
+  laitue: { id: "laitue", name: "Laitue", days: 3, seedCost: 2, sellPrice: 7, unlockAt: 0, article: "la", fem: true },
+  carotte: { id: "carotte", name: "Carotte", days: 4, seedCost: 3, sellPrice: 11, unlockAt: 2, article: "la", fem: true },
+  tomate: { id: "tomate", name: "Tomate", days: 5, seedCost: 4, sellPrice: 16, unlockAt: 4, article: "la", fem: true },
+  courge: { id: "courge", name: "Courge", days: 6, seedCost: 6, sellPrice: 24, unlockAt: 6, article: "la", fem: true },
+  poireau: { id: "poireau", name: "Poireau", days: 7, seedCost: 8, sellPrice: 32, unlockAt: 10, article: "le", fem: false },
+  concombre: { id: "concombre", name: "Concombre", days: 3, seedCost: 3, sellPrice: 9, unlockAt: 5, article: "le", fem: false },
+  aubergine: { id: "aubergine", name: "Aubergine", days: 6, seedCost: 7, sellPrice: 26, unlockAt: 8, article: "l'", fem: true },
 };
+
+/** Article defini accorde au genre du legume : « le radis », « la laitue », « l'aubergine ». */
+export function cropWithArticle(id: CropId): string {
+  const crop = CROPS[id];
+  const name = crop.name.toLowerCase();
+  return crop.article === "l'" ? `l'${name}` : `${crop.article} ${name}`;
+}
+
+/** Accorde un mot au genre du legume : « planté » ou « plantée ». */
+export function cropAgree(id: CropId, masculin: string, feminin: string): string {
+  return CROPS[id].fem ? feminin : masculin;
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export const BASE_PLOTS = 6;
 export const MAX_PLOTS = 8;
@@ -305,7 +325,7 @@ export function goalReached(state: GardenState): boolean {
 export function objectiveText(state: GardenState): string {
   const next = nextLockedCrop(state.totalHarvested);
   if (next) {
-    return `Objectif : ${next.unlockAt} récoltes pour débloquer la ${next.name.toLowerCase()} (${state.totalHarvested}/${next.unlockAt}).`;
+    return `Objectif : ${next.unlockAt} récoltes pour débloquer ${cropWithArticle(next.id)} (${state.totalHarvested}/${next.unlockAt}).`;
   }
   if (!goalReached(state)) {
     return `Toutes les graines sont débloquées. Objectif : ${SEASON_GOAL} récoltes pour la Grande récolte (${state.totalHarvested}/${SEASON_GOAL}).`;
@@ -411,7 +431,11 @@ export function plantAt(state: GardenState, index: number, cropId: CropId): Acti
   next.coins -= seedCost;
   next.plots[index] = { crop: cropId, growth: 0, watered: false };
   next.today.planted += 1;
-  return { state: next, ok: true, message: `${crop.name} planté. Arrosez la parcelle avant de dormir.` };
+  return {
+    state: next,
+    ok: true,
+    message: `${capitalize(cropWithArticle(cropId))} est ${cropAgree(cropId, "planté", "plantée")}. Arrosez la parcelle avant de dormir.`,
+  };
 }
 
 export function waterAt(state: GardenState, index: number): ActionResult {
@@ -419,15 +443,24 @@ export function waterAt(state: GardenState, index: number): ActionResult {
   if (plotIssue) return { state, ok: false, message: plotIssue };
   const plot = state.plots[index];
   if (!plot) return { state, ok: false, message: "Il n'y a rien à arroser ici." };
-  const crop = CROPS[plot.crop];
-  if (isReady(plot)) return { state, ok: false, message: `Le ${crop.name.toLowerCase()} est prêt à être récolté.` };
+  if (isReady(plot)) {
+    return {
+      state,
+      ok: false,
+      message: `${capitalize(cropWithArticle(plot.crop))} est ${cropAgree(plot.crop, "prêt", "prête")} à être ${cropAgree(plot.crop, "récolté", "récoltée")}.`,
+    };
+  }
   if (plot.watered) return { state, ok: false, message: "Cette parcelle est déjà arrosée aujourd'hui." };
   if (state.waterLeft <= 0) return { state, ok: false, message: "L'arrosoir est vide. Dormez pour le remplir." };
   const next = cloneGarden(state);
   next.plots[index] = { ...plot, watered: true };
   next.waterLeft -= 1;
   next.today.watered += 1;
-  return { state: next, ok: true, message: `${crop.name} arrosé. Il poussera cette nuit.` };
+  return {
+    state: next,
+    ok: true,
+    message: `${capitalize(cropWithArticle(plot.crop))} est ${cropAgree(plot.crop, "arrosé", "arrosée")} : ${cropAgree(plot.crop, "il", "elle")} poussera cette nuit.`,
+  };
 }
 
 /** Arrose d'un geste toutes les parcelles assoiffees, dans la limite de l'arrosoir. */
@@ -494,8 +527,8 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
     state: next,
     ok: true,
     message: golden
-      ? `Récolte dorée : ${crop.name} vendu ${price} pièces !${unlockText}`
-      : `Récolte : ${crop.name} vendu ${price} pièces.${unlockText}`,
+      ? `Récolte dorée : ${crop.name} ${cropAgree(plot.crop, "vendu", "vendue")} ${price} pièces !${unlockText}`
+      : `Récolte : ${crop.name} ${cropAgree(plot.crop, "vendu", "vendue")} ${price} pièces.${unlockText}`,
     unlocked,
     harvested: plot.crop,
     golden,
