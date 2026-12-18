@@ -14,7 +14,9 @@ import {
   buyUpgrade,
   claimQuest,
   cookRecipe,
+  eventForDay,
   gardenAnimals,
+  gardenLevel,
   hasProgress,
   harvestAt,
   isCropUnlocked,
@@ -24,6 +26,8 @@ import {
   questList,
   recipeProgress,
   seasonForDay,
+  seasonPrime,
+  seedCostFor,
   sleepDay,
   trophyList,
   waterAt,
@@ -288,6 +292,9 @@ export default function App() {
   const season = seasonForDay(garden.day);
   const tomorrowSeason = seasonForDay(garden.day + 1);
   const animals = gardenAnimals(garden);
+  const prime = seasonPrime(garden);
+  const dayEvent = eventForDay(garden.day, garden.seed);
+  const level = gardenLevel(garden);
   const soundLabel = save.soundEnabled ? "Couper le son" : "Activer le son";
 
   if (screen === "menu") {
@@ -415,14 +422,12 @@ export default function App() {
           ))}
         </div>
       )}
-      {(season === "automne" || season === "hiver") && (
-        <div className={`sr-season-deco ${season}`} aria-hidden>
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-      )}
+      <div className={`sr-season-deco ${season}`} aria-hidden>
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
       {night !== null && (
         <div className="sr-night" aria-hidden>
           <span className="sr-night-moon" />
@@ -455,6 +460,9 @@ export default function App() {
         <span className="sr-stat">
           Récoltes <b data-testid="harvest-count">{garden.totalHarvested}</b>
         </span>
+        <span className="sr-stat sr-level" data-testid="garden-level">
+          Niv. {level.level} · {level.title}
+        </span>
       </div>
 
       {garden.totalHarvested > 0 && (
@@ -471,6 +479,17 @@ export default function App() {
         Demain : {tomorrowSeason !== season ? `${SEASON_NAMES[tomorrowSeason]}, ` : ""}
         {weatherForDay(garden.day + 1, garden.seed) === "pluie" ? "Pluie" : "Soleil"}
       </p>
+
+      <div className="sr-bonuses">
+        <span className="sr-bonus" data-prime={prime.join(",")}>
+          Prime de saison : {prime.map((id) => CROPS[id].name).join(", ")} +50 %
+        </span>
+        {dayEvent && (
+          <span className="sr-bonus event" data-event={dayEvent.id}>
+            {dayEvent.name} : {dayEvent.short}
+          </span>
+        )}
+      </div>
 
       {!save.relaxed && (
         <>
@@ -565,7 +584,7 @@ export default function App() {
               data-seed={cropId}
               data-unlocked={unlocked ? "true" : "false"}
               disabled={!unlocked}
-              aria-label={unlocked ? `${crop.name}, graine ${crop.seedCost} pièces, pousse en ${crop.days} jours` : `${crop.name}, débloqué après ${crop.unlockAt} récoltes`}
+              aria-label={unlocked ? `${crop.name}, graine ${seedCostFor(garden, cropId)} pièces, pousse en ${crop.days} jours` : `${crop.name}, débloqué après ${crop.unlockAt} récoltes`}
               aria-pressed={selected}
               onClick={() => handleSelectSeed(cropId)}
             >
@@ -574,7 +593,7 @@ export default function App() {
               </span>
               <span className="sr-seed-text">
                 <b>{crop.name}</b>
-                <small>{unlocked ? `${crop.seedCost} pièces · ${crop.days} j` : `${crop.unlockAt} récoltes`}</small>
+                <small>{unlocked ? `${seedCostFor(garden, cropId)} pièces · ${crop.days} j` : `${crop.unlockAt} récoltes`}</small>
               </span>
             </button>
           );
@@ -615,6 +634,7 @@ export default function App() {
           <ul className="sr-recipes">
             {RECIPES.map((recipe) => {
               const progress = recipeProgress(garden, recipe);
+              const recipeCoins = recipe.coins + (dayEvent?.id === "fete" ? 5 : 0);
               return (
                 <li
                   key={recipe.id}
@@ -635,7 +655,7 @@ export default function App() {
                     <div className="sr-recipe-title">
                       <b>{recipe.name}</b>
                       <span>
-                        {recipe.coins} pièces{recipe.plot ? " + 1 parcelle" : ""}
+                        {recipeCoins} pièces{recipe.plot ? " + 1 parcelle" : ""}
                       </span>
                     </div>
                   </div>

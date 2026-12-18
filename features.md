@@ -72,6 +72,13 @@
 - [x] Animaux interactifs : chat, oiseau, escargot
 - [x] Mode detente sans objectif ni quetes, memorise
 
+## Version 1.10.0
+
+- [x] Prime de saison sur deux legumes par saison
+- [x] Evenement du jour avec effet reel (graines, recettes, recoltes)
+- [x] Niveau de potager en sept rangs
+- [x] Petales de printemps et pollen d'ete animes
+
 ## Pistes
 
 - [ ] Plus de parcelles à débloquer

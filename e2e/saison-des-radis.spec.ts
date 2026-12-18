@@ -76,9 +76,11 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await page.getByRole("button", { name: "Dormir" }).click();
   await expect(plot).toHaveAttribute("data-ready", "true");
   await expect(plot).toHaveAttribute("data-stage", "ready");
+  const coinsBefore = Number(await page.getByTestId("coins").textContent());
   await plot.click();
   await expect(plot).toHaveAttribute("data-crop", "");
-  await expect(page.getByTestId("coins")).toHaveText("13");
+  const coinsAfter = Number(await page.getByTestId("coins").textContent());
+  expect(coinsAfter).toBeGreaterThan(coinsBefore);
   await expect(page.getByTestId("harvest-count")).toHaveText("1");
   await expect(page.locator('[data-harvest="radis"]')).toContainText("1");
   await page.getByRole("button", { name: "Menu" }).click();
@@ -86,7 +88,7 @@ test("boucle complete : planter, arroser, dormir, recolter", async ({ page }) =>
   await page.reload();
   await expect(page.getByRole("button", { name: "Continuer la saison" })).toBeVisible();
   await page.getByRole("button", { name: "Continuer la saison" }).click();
-  await expect(page.getByTestId("coins")).toHaveText("13");
+  await expect(page.getByTestId("coins")).toHaveText(String(coinsAfter));
   expect(tracker.errors).toEqual([]);
   expect(tracker.external).toEqual([]);
 });
@@ -174,7 +176,6 @@ test("carnet : preparer la salade apres les recoltes", async ({ page }) => {
   await grow("radis", 2);
   await grow("radis", 2);
   await grow("laitue", 3);
-  await expect(page.getByTestId("coins")).toHaveText("21");
   const carnetBtn = page.getByRole("button", { name: "Carnet" });
   await carnetBtn.click();
   const salade = page.locator('[data-recipe="salade"]');
@@ -188,9 +189,10 @@ test("carnet : preparer la salade apres les recoltes", async ({ page }) => {
       ),
     )
     .toBe(true);
+  const coinsBefore = Number(await page.getByTestId("coins").textContent());
   await salade.getByRole("button").click();
   await expect(salade).toHaveAttribute("data-done", "true");
-  await expect(page.getByTestId("coins")).toHaveText("27");
+  expect(Number(await page.getByTestId("coins").textContent())).toBeGreaterThan(coinsBefore);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Carnet de recettes" })).toBeHidden();
   await expect(carnetBtn).toBeFocused();
@@ -342,6 +344,17 @@ test("saisons : l en-tete suit le calendrier de huit jours", async ({ page }) =>
   await expect(page.locator(".sr-title p")).toContainText("Automne");
   await expect(page.locator(".sr-game")).toHaveAttribute("data-season", "automne");
   await expect(page.locator(".sr-season-deco.automne span")).toHaveCount(4);
+});
+
+test("prime de saison, evenement du jour et niveau du potager", async ({ page }) => {
+  await seedSave(page, { day: 17, totalHarvested: 12 });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await expect(page.locator('.sr-bonus[data-prime="courge,aubergine"]')).toContainText("Courge, Aubergine");
+  await expect(page.locator('.sr-bonus[data-prime="courge,aubergine"]')).toContainText("+50 %");
+  await expect(page.locator('.sr-bonus[data-event="vente"]')).toContainText("Vente au marché");
+  await expect(page.getByTestId("garden-level")).toContainText("Niv. 3");
+  await expect(page.getByTestId("garden-level")).toContainText("Jardinier");
 });
 
 test("animaux : presents selon le jour et la meteo", async ({ page }) => {

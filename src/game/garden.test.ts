@@ -18,7 +18,9 @@ import {
   createGarden,
   dailyQuestIds,
   emptyToday,
+  eventForDay,
   gardenAnimals,
+  gardenLevel,
   goalReached,
   hasProgress,
   harvestAt,
@@ -30,11 +32,15 @@ import {
   questList,
   recipeProgress,
   seasonForDay,
+  seasonPrime,
+  seedCostFor,
+  sellPriceFor,
   sleepDay,
   trophyList,
   waterAt,
   waterCapacity,
   weatherForDay,
+  type EventId,
 } from "./garden";
 
 describe("potager de La Saison des Radis", () => {
@@ -89,7 +95,7 @@ describe("potager de La Saison des Radis", () => {
 
     const harvested = harvestAt(garden, 0);
     expect(harvested.ok).toBe(true);
-    expect(harvested.state.coins).toBe(START_COINS - CROPS.radis.seedCost + CROPS.radis.sellPrice);
+    expect(harvested.state.coins).toBe(garden.coins + sellPriceFor(garden, "radis"));
     expect(harvested.state.totalHarvested).toBe(1);
     expect(harvested.state.harvests.radis).toBe(1);
     expect(harvested.state.plots[0]).toBeNull();
@@ -419,5 +425,54 @@ describe("potager de La Saison des Radis", () => {
     for (let night = 0; night < 30; night += 1) garden = sleepDay(garden).state;
     expect(garden.journal).toHaveLength(30);
     expect(garden.journal[29]?.day).toBe(32);
+  });
+
+  it("prime les legumes de saison et ajuste leur prix de vente", () => {
+    const spring = createGarden();
+    expect(seasonPrime(spring)).toEqual(["radis", "laitue"]);
+    expect(sellPriceFor(spring, "radis")).toBe(CROPS.radis.sellPrice + Math.ceil(CROPS.radis.sellPrice * 0.5));
+    expect(sellPriceFor(spring, "tomate")).toBe(CROPS.tomate.sellPrice);
+    const summer = { ...spring, day: 9 };
+    expect(seasonPrime(summer)).toEqual(["tomate", "concombre"]);
+    const autumn = { ...spring, day: 17 };
+    expect(seasonPrime(autumn)).toEqual(["courge", "aubergine"]);
+    const winter = { ...spring, day: 25 };
+    expect(seasonPrime(winter)).toEqual(["poireau", "carotte"]);
+    const ready = {
+      ...spring,
+      plots: spring.plots.map((_, index) =>
+        index === 0 ? { crop: "radis" as const, growth: CROPS.radis.days, watered: false } : null,
+      ),
+    };
+    expect(harvestAt(ready, 0).state.coins).toBe(START_COINS + sellPriceFor(spring, "radis"));
+  });
+
+  it("tire un evenement du jour deterministe et en applique l effet", () => {
+    expect(eventForDay(3, DEFAULT_SEED)).toEqual(eventForDay(3, DEFAULT_SEED));
+    const findDay = (id: EventId) => {
+      let day = 1;
+      while (day < 200 && eventForDay(day, DEFAULT_SEED)?.id !== id) day += 1;
+      expect(day).toBeLessThan(200);
+      return day;
+    };
+    const market = { ...createGarden(), day: findDay("marche"), coins: 50, totalHarvested: 10 };
+    expect(seedCostFor(market, "tomate")).toBe(CROPS.tomate.seedCost - 1);
+    expect(plantAt(market, 0, "tomate").state.coins).toBe(50 - seedCostFor(market, "tomate"));
+    const fair = { ...createGarden(), day: findDay("fete"), harvests: { ...createGarden().harvests, radis: 2, laitue: 1 } };
+    const salade = RECIPES.find((recipe) => recipe.id === "salade")!;
+    expect(cookRecipe(fair, "salade").state.coins).toBe(START_COINS + salade.coins + 5);
+    const sale = { ...createGarden(), day: findDay("vente") };
+    expect(sellPriceFor(sale, "laitue")).toBe(CROPS.laitue.sellPrice + 2 + (seasonPrime(sale).includes("laitue") ? Math.ceil(CROPS.laitue.sellPrice * 0.5) : 0));
+  });
+
+  it("donne un niveau au potager selon les recoltes", () => {
+    const fresh = gardenLevel(createGarden());
+    expect(fresh).toEqual({ level: 1, title: "Apprenti jardinier", next: 5 });
+    expect(gardenLevel({ ...createGarden(), totalHarvested: 12 })).toEqual({ level: 3, title: "Jardinier", next: 20 });
+    expect(gardenLevel({ ...createGarden(), totalHarvested: 100 })).toEqual({
+      level: 7,
+      title: "Grand sage des courges",
+      next: null,
+    });
   });
 });

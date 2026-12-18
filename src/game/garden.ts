@@ -367,16 +367,17 @@ export function cookRecipe(state: GardenState, id: RecipeId): ActionResult {
   const progress = recipeProgress(state, recipe);
   if (progress.done) return { state, ok: false, message: `${recipe.name} est déjà préparée.` };
   if (!progress.ready) return { state, ok: false, message: `Il manque des ingrédients pour la ${recipe.name.toLowerCase()}.` };
+  const bonus = eventForDay(state.day, state.seed)?.id === "fete" ? 5 : 0;
   const next = cloneGarden(state);
   next.recipes = [...next.recipes, id];
-  next.coins += recipe.coins;
+  next.coins += recipe.coins + bonus;
   next.today.cooked += 1;
   let plotText = "";
   if (recipe.plot && next.unlockedPlots < MAX_PLOTS) {
     next.unlockedPlots += 1;
     plotText = " Une nouvelle parcelle est ouverte !";
   }
-  return { state: next, ok: true, message: `${recipe.name} préparée : ${recipe.coins} pièces.${plotText}` };
+  return { state: next, ok: true, message: `${recipe.name} préparée : ${recipe.coins + bonus} pièces.${plotText}` };
 }
 
 export function hasProgress(state: GardenState): boolean {
@@ -397,11 +398,12 @@ export function plantAt(state: GardenState, index: number, cropId: CropId): Acti
     return { state, ok: false, message: `${crop.name} se débloque après ${crop.unlockAt} récoltes.` };
   }
   const crop = CROPS[cropId];
-  if (state.coins < crop.seedCost) {
-    return { state, ok: false, message: `Il manque ${crop.seedCost - state.coins} pièce(s) pour acheter une graine de ${crop.name.toLowerCase()}.` };
+  const seedCost = seedCostFor(state, cropId);
+  if (state.coins < seedCost) {
+    return { state, ok: false, message: `Il manque ${seedCost - state.coins} pièce(s) pour acheter une graine de ${crop.name.toLowerCase()}.` };
   }
   const next = cloneGarden(state);
-  next.coins -= crop.seedCost;
+  next.coins -= seedCost;
   next.plots[index] = { crop: cropId, growth: 0, watered: false };
   next.today.planted += 1;
   return { state: next, ok: true, message: `${crop.name} planté. Arrosez la parcelle avant de dormir.` };
@@ -433,8 +435,9 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
     return { state, ok: false, message: `${crop.name} pousse encore (${plot.growth}/${crop.days}).` };
   }
   const before = state.totalHarvested;
+  const price = sellPriceFor(state, plot.crop);
   const next = cloneGarden(state);
-  next.coins += crop.sellPrice;
+  next.coins += price;
   next.harvests[plot.crop] += 1;
   next.totalHarvested += 1;
   next.today.harvested += 1;
@@ -449,7 +452,7 @@ export function harvestAt(state: GardenState, index: number): ActionResult {
   return {
     state: next,
     ok: true,
-    message: `Récolte : ${crop.name} vendu ${crop.sellPrice} pièces.${unlockText}`,
+    message: `Récolte : ${crop.name} vendu ${price} pièces.${unlockText}`,
     unlocked,
     harvested: plot.crop,
   };
@@ -545,4 +548,78 @@ export function gardenAnimals(state: GardenState): AnimalId[] {
   if (state.plots.some((plot) => plot !== null && isReady(plot))) animals.push("oiseau");
   if (state.weather === "pluie") animals.push("escargot");
   return animals;
+}
+
+/** Les deux legumes favoris de chaque saison, vendus moitie plus cher. */
+export const SEASON_PRIMES: Record<Season, CropId[]> = {
+  printemps: ["radis", "laitue"],
+  ete: ["tomate", "concombre"],
+  automne: ["courge", "aubergine"],
+  hiver: ["poireau", "carotte"],
+};
+
+export function seasonPrime(state: GardenState): CropId[] {
+  return SEASON_PRIMES[seasonForDay(state.day)];
+}
+
+export type EventId = "marche" | "fete" | "vente";
+
+export interface DayEvent {
+  id: EventId;
+  name: string;
+  label: string;
+  short: string;
+}
+
+export const EVENT_ORDER: EventId[] = ["marche", "fete", "vente"];
+
+export const EVENTS: Record<EventId, { name: string; label: string; short: string }> = {
+  marche: { name: "Marché aux graines", label: "Les graines coûtent 1 pièce de moins aujourd'hui.", short: "-1 pièce sur les graines" },
+  fete: { name: "Fête des recettes", label: "Chaque recette préparée rapporte 5 pièces de plus.", short: "+5 pièces par recette" },
+  vente: { name: "Vente au marché", label: "Chaque récolte rapporte 2 pièces de plus.", short: "+2 pièces par récolte" },
+};
+
+/** Un evenement par jour, environ un jour sur deux, deterministe pour une saison donnee. */
+export function eventForDay(day: number, seed: number): DayEvent | null {
+  const rng = mulberry32((seed + day * 733) >>> 0);
+  if (rng() >= 0.45) return null;
+  const id = EVENT_ORDER[Math.floor(rng() * EVENT_ORDER.length)];
+  return { id, ...EVENTS[id] };
+}
+
+export function seedCostFor(state: GardenState, cropId: CropId): number {
+  const discount = eventForDay(state.day, state.seed)?.id === "marche" ? 1 : 0;
+  return Math.max(1, CROPS[cropId].seedCost - discount);
+}
+
+export function sellPriceFor(state: GardenState, cropId: CropId): number {
+  const base = CROPS[cropId].sellPrice;
+  const prime = seasonPrime(state).includes(cropId) ? Math.ceil(base * 0.5) : 0;
+  const bonus = eventForDay(state.day, state.seed)?.id === "vente" ? 2 : 0;
+  return base + prime + bonus;
+}
+
+export interface GardenLevel {
+  level: number;
+  title: string;
+  next: number | null;
+}
+
+const LEVEL_STEPS = [0, 5, 12, 20, 30, 50, 80];
+const LEVEL_TITLES = [
+  "Apprenti jardinier",
+  "Petite main",
+  "Jardinier",
+  "Main verte",
+  "Maître du potager",
+  "Légende des radis",
+  "Grand sage des courges",
+];
+
+export function gardenLevel(state: GardenState): GardenLevel {
+  let index = 0;
+  for (let i = 0; i < LEVEL_STEPS.length; i += 1) {
+    if (state.totalHarvested >= LEVEL_STEPS[i]) index = i;
+  }
+  return { level: index + 1, title: LEVEL_TITLES[index], next: LEVEL_STEPS[index + 1] ?? null };
 }

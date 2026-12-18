@@ -54,6 +54,14 @@ quêtes du jour (récolter, arroser, planter, cuisiner) récompensées en pièce
 Le potager s'anime aussi : un chat s'installe après quelques jours, un oiseau
 veille sur les récoltes prêtes et un escargot sort sous la pluie.
 
+## Primes et événements
+
+Chaque saison privilégie deux légumes, vendus moitié plus cher. Un événement
+revient environ un jour sur deux : marché aux graines (graines moins chères),
+fête des recettes (+5 pièces par recette) ou vente au marché (+2 pièces par
+récolte). Le potager gagne aussi des rangs, d'Apprenti jardinier à Grand sage
+des courges, selon les récoltes cumulées.
+
 ## Journal, animaux et mode détente
 
 Chaque nuit s'inscrit dans le journal du carnet (météo, pousses, récoltes),

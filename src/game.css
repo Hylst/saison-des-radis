@@ -1493,6 +1493,86 @@ button {
   border-color: rgba(86, 132, 60, 0.55);
 }
 
+.sr-bonuses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  max-width: 560px;
+}
+
+.sr-bonus {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(240, 250, 224, 0.9);
+  border: 1px solid rgba(86, 132, 60, 0.4);
+  font-size: 11px;
+  font-weight: 700;
+  color: #4c5f2c;
+}
+
+.sr-bonus.event {
+  background: rgba(255, 240, 205, 0.92);
+  border-color: rgba(208, 154, 43, 0.5);
+  color: #6b4d14;
+}
+
+.sr-level {
+  background: rgba(255, 246, 217, 0.9);
+}
+
+.sr-season-deco.printemps span {
+  width: 10px;
+  height: 10px;
+  border-radius: 60% 40% 60% 40%;
+  background: #f2a7b8;
+  animation-duration: 13s;
+}
+
+.sr-season-deco.printemps span:nth-child(2) {
+  background: #f6c2cd;
+  animation-duration: 17s;
+  animation-delay: -5s;
+}
+
+.sr-season-deco.printemps span:nth-child(3) {
+  background: #e88ea4;
+  animation-duration: 11s;
+  animation-delay: -8s;
+}
+
+.sr-season-deco.printemps span:nth-child(4) {
+  background: #f8ccd6;
+  animation-duration: 19s;
+  animation-delay: -3s;
+}
+
+.sr-season-deco.ete span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffd166;
+  opacity: 0.8;
+  animation: sr-snow-fall 15s linear infinite;
+}
+
+.sr-season-deco.ete span:nth-child(2) {
+  animation-duration: 19s;
+  animation-delay: -7s;
+}
+
+.sr-season-deco.ete span:nth-child(3) {
+  animation-duration: 12s;
+  animation-delay: -2s;
+}
+
+.sr-season-deco.ete span:nth-child(4) {
+  width: 5px;
+  height: 5px;
+  animation-duration: 22s;
+  animation-delay: -10s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sr-app,
   .sr-app *,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0 - 2026-12-18
+
+- Prime de saison : deux légumes par saison se vendent moitié plus cher.
+- Événement du jour : marché aux graines, fête des recettes ou vente au marché, avec leur effet réel.
+- Niveau de potager : sept rangs, d'Apprenti jardinier à Grand sage des courges, affichés dans les compteurs.
+- Pétales de printemps et pollen d'été animés, coupés en mouvement réduit.
+
 ## 1.9.0 - 2026-12-18
 
 - Deux nouveaux légumes : le concombre (après 5 récoltes) et l'aubergine (après 8 récoltes), avec leurs icônes dessinées.
