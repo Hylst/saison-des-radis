@@ -198,6 +198,24 @@ test("carnet : preparer la salade apres les recoltes", async ({ page }) => {
   await expect(carnetBtn).toBeFocused();
 });
 
+test("carnet : le veloute de poireaux est cuisine avec son illustration", async ({ page }) => {
+  await seedSave(page, { harvests: { poireau: 2, carotte: 1 } });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Continuer la saison" }).click();
+  await page.getByRole("button", { name: "Carnet" }).click();
+  const veloute = page.locator('[data-recipe="veloute"]');
+  await expect(veloute).toHaveAttribute("data-ready", "true");
+  const illustration = veloute.locator("img");
+  await expect(illustration).toHaveAttribute("src", /images\/recettes\/veloute\.webp$/);
+  await expect
+    .poll(() => illustration.evaluate((element) => (element as HTMLImageElement).naturalWidth > 0))
+    .toBe(true);
+  const coinsBefore = Number(await page.getByTestId("coins").textContent());
+  await veloute.getByRole("button").click();
+  await expect(veloute).toHaveAttribute("data-done", "true");
+  expect(Number(await page.getByTestId("coins").textContent())).toBe(coinsBefore + 28);
+});
+
 test("carnet : deux recettes ouvrent les deux dernieres parcelles", async ({ page }) => {
   await seedSave(page, {
     harvests: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 },

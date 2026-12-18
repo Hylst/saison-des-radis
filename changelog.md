@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.0 - 2026-12-18
+
+- Nouvelle recette : Velouté de poireaux (deux poireaux et une carotte, 28 pièces), avec son illustration locale. Le poireau servait jusqu'ici à la vente seulement.
+- Un test vérifie que chaque légume sert dans au moins une recette.
+
 ## 1.12.0 - 2026-12-18
 
 - Le journal du carnet affiche les trente nuits conservées dans une liste défilante, au lieu des huit dernières.

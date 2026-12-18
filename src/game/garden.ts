@@ -95,7 +95,9 @@ export const TROPHIES: TrophyDef[] = [
   { id: "saisonnier", name: "Saisonnier", hint: "Atteindre le trentième jour." },
 ];
 
-export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier" | "gaspacho" | "moussaka";export interface RecipeDef {
+export type RecipeId = "salade" | "soupe" | "ratatouille" | "tarte" | "panier" | "gaspacho" | "moussaka" | "veloute";
+
+export interface RecipeDef {
   id: RecipeId;
   name: string;
   needs: Partial<Record<CropId, number>>;
@@ -111,6 +113,7 @@ export const RECIPES: RecipeDef[] = [
   { id: "panier", name: "Panier garni", needs: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 }, coins: 40, plot: true },
   { id: "gaspacho", name: "Gaspacho du potager", needs: { concombre: 2, tomate: 1 }, coins: 18 },
   { id: "moussaka", name: "Moussaka verte", needs: { aubergine: 2, courge: 1, tomate: 1 }, coins: 34 },
+  { id: "veloute", name: "Velouté de poireaux", needs: { poireau: 2, carotte: 1 }, coins: 28 },
 ];
 
 export interface Plot {

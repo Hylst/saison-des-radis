@@ -27,7 +27,7 @@ le récolter et encaisser ses pièces.
 
 ## Carnet de recettes
 
-Le bouton Carnet liste sept recettes à préparer avec les récoltes cumulées.
+Le bouton Carnet liste huit recettes à préparer avec les récoltes cumulées.
 Chaque recette donne des pièces, et deux d'entre elles ouvrent une parcelle
 en plus (septième puis huitième). L'objectif de saison, la « Grande récolte »,
 se débloque à trente récoltes. La progression des ingrédients s'affiche

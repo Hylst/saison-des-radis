@@ -52,7 +52,8 @@ function normalizeHarvests(raw: unknown): Harvests {
   return result;
 }
 
-function normalizePlot(raw: unknown): Plot | null {  if (!raw || typeof raw !== "object") return null;
+function normalizePlot(raw: unknown): Plot | null {
+  if (!raw || typeof raw !== "object") return null;
   const data = raw as Record<string, unknown>;
   if (!isCropId(data.crop)) return null;
   const days = CROPS[data.crop].days;

@@ -79,6 +79,11 @@
 - [x] Niveau de potager en sept rangs
 - [x] Petales de printemps et pollen d'ete animes
 
+## Version 1.13.0
+
+- [x] Huitième recette : Velouté de poireaux, illustrée localement
+- [x] Test de couverture : chaque légume sert dans une recette
+
 ## Version 1.12.0
 
 - [x] Journal complet des trente nuits dans une liste défilante

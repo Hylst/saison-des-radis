@@ -493,6 +493,25 @@ describe("potager de La Saison des Radis", () => {
     expect(goldenProgress(13)).toEqual({ done: 6, every: 7 });
   });
 
+  it("utilise chaque legume dans au moins une recette", () => {
+    for (const crop of CROP_ORDER) {
+      expect(RECIPES.some((recipe) => (recipe.needs[crop] ?? 0) > 0), crop).toBe(true);
+    }
+  });
+
+  it("prepare le veloute de poireaux avec les recoltes cumulees", () => {
+    const garden = {
+      ...createGarden(),
+      harvests: { ...createGarden().harvests, poireau: 2, carotte: 1 },
+    };
+    const veloute = RECIPES.find((recipe) => recipe.id === "veloute")!;
+    expect(recipeProgress(garden, veloute).ready).toBe(true);
+    const cooked = cookRecipe(garden, "veloute");
+    expect(cooked.ok).toBe(true);
+    expect(cooked.state.coins).toBe(garden.coins + veloute.coins);
+    expect(cooked.state.recipes).toContain("veloute");
+  });
+
   it("garde un indice de trophee juste quand le carnet de recettes grandit", () => {
     const hint = TROPHIES.find((trophy) => trophy.id === "carnet-plein")!.hint;
     expect(hint).toContain("toutes les recettes");
