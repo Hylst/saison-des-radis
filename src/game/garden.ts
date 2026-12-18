@@ -128,18 +128,32 @@ export interface RecipeDef {
   needs: Partial<Record<CropId, number>>;
   coins: number;
   plot?: boolean;
+  /** Article defini, pour accorder les textes : « la salade », « le gaspacho ». */
+  article: "la" | "le";
+  /** Genre du nom de la recette, pour accorder participes et adjectifs. */
+  fem: boolean;
 }
 
 export const RECIPES: RecipeDef[] = [
-  { id: "salade", name: "Salade croquante", needs: { radis: 2, laitue: 1 }, coins: 6 },
-  { id: "soupe", name: "Soupe de carottes", needs: { carotte: 2, laitue: 1 }, coins: 12, plot: true },
-  { id: "ratatouille", name: "Ratatouille d'été", needs: { tomate: 2, courge: 1 }, coins: 22 },
-  { id: "tarte", name: "Tarte à la courge", needs: { courge: 3, tomate: 1 }, coins: 30 },
-  { id: "panier", name: "Panier garni", needs: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 }, coins: 40, plot: true },
-  { id: "gaspacho", name: "Gaspacho du potager", needs: { concombre: 2, tomate: 1 }, coins: 18 },
-  { id: "moussaka", name: "Moussaka verte", needs: { aubergine: 2, courge: 1, tomate: 1 }, coins: 34 },
-  { id: "veloute", name: "Velouté de poireaux", needs: { poireau: 2, carotte: 1 }, coins: 28 },
+  { id: "salade", name: "Salade croquante", needs: { radis: 2, laitue: 1 }, coins: 6, article: "la", fem: true },
+  { id: "soupe", name: "Soupe de carottes", needs: { carotte: 2, laitue: 1 }, coins: 12, plot: true, article: "la", fem: true },
+  { id: "ratatouille", name: "Ratatouille d'été", needs: { tomate: 2, courge: 1 }, coins: 22, article: "la", fem: true },
+  { id: "tarte", name: "Tarte à la courge", needs: { courge: 3, tomate: 1 }, coins: 30, article: "la", fem: true },
+  { id: "panier", name: "Panier garni", needs: { radis: 2, laitue: 2, carotte: 2, tomate: 2, courge: 2 }, coins: 40, plot: true, article: "le", fem: false },
+  { id: "gaspacho", name: "Gaspacho du potager", needs: { concombre: 2, tomate: 1 }, coins: 18, article: "le", fem: false },
+  { id: "moussaka", name: "Moussaka verte", needs: { aubergine: 2, courge: 1, tomate: 1 }, coins: 34, article: "la", fem: true },
+  { id: "veloute", name: "Velouté de poireaux", needs: { poireau: 2, carotte: 1 }, coins: 28, article: "le", fem: false },
 ];
+
+/** Article defini accorde au nom de la recette : « la salade croquante », « le gaspacho du potager ». */
+export function recipeWithArticle(recipe: RecipeDef): string {
+  return `${recipe.article} ${recipe.name.toLowerCase()}`;
+}
+
+/** Accorde un mot au genre du nom de la recette : « préparé » ou « préparée ». */
+export function recipeAgree(recipe: RecipeDef, masculin: string, feminin: string): string {
+  return recipe.fem ? feminin : masculin;
+}
 
 export interface Plot {
   crop: CropId;
@@ -395,8 +409,12 @@ export function cookRecipe(state: GardenState, id: RecipeId): ActionResult {
   const recipe = RECIPES.find((entry) => entry.id === id);
   if (!recipe) return { state, ok: false, message: "Recette inconnue." };
   const progress = recipeProgress(state, recipe);
-  if (progress.done) return { state, ok: false, message: `${recipe.name} est déjà préparée.` };
-  if (!progress.ready) return { state, ok: false, message: `Il manque des ingrédients pour la ${recipe.name.toLowerCase()}.` };
+  if (progress.done) {
+    return { state, ok: false, message: `${recipe.name} est déjà ${recipeAgree(recipe, "préparé", "préparée")}.` };
+  }
+  if (!progress.ready) {
+    return { state, ok: false, message: `Il manque des ingrédients pour ${recipeWithArticle(recipe)}.` };
+  }
   const bonus = eventForDay(state.day, state.seed)?.id === "fete" ? 5 : 0;
   const next = cloneGarden(state);
   next.recipes = [...next.recipes, id];
@@ -407,7 +425,11 @@ export function cookRecipe(state: GardenState, id: RecipeId): ActionResult {
     next.unlockedPlots += 1;
     plotText = " Une nouvelle parcelle est ouverte !";
   }
-  return { state: next, ok: true, message: `${recipe.name} préparée : ${recipe.coins + bonus} pièces.${plotText}` };
+  return {
+    state: next,
+    ok: true,
+    message: `${recipe.name} ${recipeAgree(recipe, "préparé", "préparée")} : ${recipe.coins + bonus} pièces.${plotText}`,
+  };
 }
 
 export function hasProgress(state: GardenState): boolean {

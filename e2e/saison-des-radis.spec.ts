@@ -118,6 +118,9 @@ test("graines verrouillees, son et nouvelle saison", async ({ page }) => {
   await page.getByRole("button", { name: "Commencer la saison" }).click();
   await expect(page.locator('button[data-seed="radis"]')).toBeEnabled();
   await expect(page.locator('button[data-seed="carotte"]')).toBeDisabled();
+  await expect(page.locator('button[data-seed="carotte"]')).toHaveAttribute("aria-label", "Carotte, débloquée après 2 récoltes");
+  await expect(page.locator('button[data-seed="tomate"]')).toHaveAttribute("aria-label", "Tomate, débloquée après 4 récoltes");
+  await expect(page.locator('button[data-seed="poireau"]')).toHaveAttribute("aria-label", "Poireau, débloqué après 10 récoltes");
   await page.getByRole("button", { name: "Couper le son" }).click();
   await expect(page.getByRole("button", { name: "Activer le son" })).toBeVisible();
   await page.locator('button[data-seed="laitue"]').click();
@@ -257,6 +260,8 @@ test("carnet : le veloute de poireaux est cuisine avec son illustration", async 
   const coinsBefore = Number(await page.getByTestId("coins").textContent());
   await veloute.getByRole("button").click();
   await expect(veloute).toHaveAttribute("data-done", "true");
+  await expect(veloute.getByRole("button")).toHaveText("Fait");
+  await expect(veloute.getByRole("button")).toHaveAttribute("aria-label", "Velouté de poireaux, déjà préparé");
   expect(Number(await page.getByTestId("coins").textContent())).toBe(coinsBefore + 28);
 });
 
@@ -269,7 +274,10 @@ test("carnet : deux recettes ouvrent les deux dernieres parcelles", async ({ pag
   await page.getByRole("button", { name: "Continuer la saison" }).click();
   await expect(page.locator('button[data-plot-index="6"]')).toHaveCount(0);
   await page.getByRole("button", { name: "Carnet" }).click();
-  await page.locator('[data-recipe="soupe"] button').click();
+  const soupe = page.locator('[data-recipe="soupe"]');
+  await soupe.locator("button").click();
+  await expect(soupe.locator("button")).toHaveText("Faite");
+  await expect(soupe.locator("button")).toHaveAttribute("aria-label", "Soupe de carottes, déjà préparée");
   await page.locator('[data-recipe="panier"] button').click();
   await page.getByRole("button", { name: "Fermer" }).click();
   await expect(page.locator('button[data-plot-index="6"]')).toBeVisible();

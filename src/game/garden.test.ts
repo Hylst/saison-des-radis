@@ -358,6 +358,27 @@ describe("potager de La Saison des Radis", () => {
     }
   });
 
+  it("accorde articles et participes des recettes a leur genre", () => {
+    const feminines = new Set(["salade", "soupe", "ratatouille", "tarte", "moussaka"]);
+    for (const recipe of RECIPES) {
+      const fem = feminines.has(recipe.id);
+      const base = createGarden();
+      const missing = cookRecipe(base, recipe.id);
+      expect(missing.ok).toBe(false);
+      expect(missing.message).toBe(`Il manque des ingrédients pour ${fem ? "la" : "le"} ${recipe.name.toLowerCase()}.`);
+      const harvests = { ...base.harvests };
+      for (const crop of Object.keys(recipe.needs) as CropId[]) {
+        harvests[crop] = recipe.needs[crop] ?? 0;
+      }
+      const cooked = cookRecipe({ ...base, harvests }, recipe.id);
+      expect(cooked.ok).toBe(true);
+      expect(cooked.message.startsWith(`${recipe.name} ${fem ? "préparée" : "préparé"} :`)).toBe(true);
+      const again = cookRecipe(cooked.state, recipe.id);
+      expect(again.ok).toBe(false);
+      expect(again.message).toBe(`${recipe.name} est déjà ${fem ? "préparée" : "préparé"}.`);
+    }
+  });
+
   it("accorde le singulier et le pluriel des pieces manquantes", () => {
     const almost = { ...createGarden(), coins: 1 };
     const seed = plantAt(almost, 0, "laitue");

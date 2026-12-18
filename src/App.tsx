@@ -26,6 +26,7 @@ import {
   objectiveText,
   plantAt,
   questList,
+  recipeAgree,
   recipeProgress,
   seasonForDay,
   seasonPrime,
@@ -616,7 +617,7 @@ export default function App() {
               data-seed={cropId}
               data-unlocked={unlocked ? "true" : "false"}
               disabled={!unlocked}
-              aria-label={unlocked ? `${crop.name}, graine ${seedCostFor(garden, cropId)} pièces, pousse en ${crop.days} jours` : `${crop.name}, débloqué après ${crop.unlockAt} récoltes`}
+              aria-label={unlocked ? `${crop.name}, graine ${seedCostFor(garden, cropId)} pièces, pousse en ${crop.days} jours` : `${crop.name}, ${cropAgree(cropId, "débloqué", "débloquée")} après ${crop.unlockAt} récoltes`}
               aria-pressed={selected}
               onClick={() => handleSelectSeed(cropId)}
             >
@@ -729,14 +730,14 @@ export default function App() {
                     disabled={!progress.ready || progress.done}
                     aria-label={
                       progress.done
-                        ? `${recipe.name}, déjà préparée`
+                        ? `${recipe.name}, déjà ${recipeAgree(recipe, "préparé", "préparée")}`
                         : progress.ready
                           ? `Préparer ${recipe.name}`
                           : `${recipe.name}, ingrédients manquants`
                     }
                     onClick={() => handleCook(recipe.id)}
                   >
-                    {progress.done ? "Faite" : "Préparer"}
+                    {progress.done ? recipeAgree(recipe, "Fait", "Faite") : "Préparer"}
                   </button>
                 </li>
               );

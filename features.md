@@ -84,6 +84,12 @@
 - [x] Bouton Arroser tout dans la limite de l'arrosoir
 - [x] Fonction pure waterAll testée en unité et en E2E
 
+## Version 1.14.4
+
+- [x] Articles et participes des recettes accordés au genre (« le panier garni », « Gaspacho du potager préparé »)
+- [x] Bouton de recette terminée « Fait » ou « Faite » selon la recette
+- [x] Libellés accessibles des graines verrouillées accordés (« Carotte, débloquée après 2 récoltes »)
+
 ## Version 1.14.3
 
 - [x] Message de déblocage accordé au genre du légume (« Aubergine débloquée ! »)

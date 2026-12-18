@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.4 - 2026-12-18
+
+- Accords des recettes au féminin et au masculin : « Il manque des ingrédients pour le panier garni », « Gaspacho du potager préparé », « Panier garni est déjà préparé », « Velouté de poireaux, déjà préparé ».
+- Le bouton d'une recette terminée affiche « Fait » ou « Faite » selon le nom de la recette.
+- Les libellés accessibles des graines verrouillées s'accordent : « Carotte, débloquée après 2 récoltes », « Poireau, débloqué après 10 récoltes ».
+- Tests unitaires sur les huit recettes et assertions E2E sur les libellés.
+
 ## 1.14.3 - 2026-12-18
 
 - Le message de déblocage d'une graine accorde le participe au genre du légume : « Aubergine débloquée ! », « Concombre débloqué ! », « Carotte débloquée ! ».
